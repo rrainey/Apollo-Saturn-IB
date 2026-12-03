@@ -42,7 +42,7 @@ int main(void) {
     /* Walk ten steps; output must equal the captured chi each time. */
     for (int i = 0; i < 10; i++) {
         double chi_out[3] = { 0.0, 0.0, 0.0 };
-        lvdc_orbital_guidance_step(&g, X_S, V_S, NULL, chi_out);
+        lvdc_orbital_guidance_step(&g, X_S, V_S, NULL, NULL, chi_out);
         CHECK(CLOSE(chi_out[0], chi_last[0]), "chi_X held");
         CHECK(CLOSE(chi_out[1], chi_last[1]), "chi_Y held");
         CHECK(CLOSE(chi_out[2], chi_last[2]), "chi_Z held");
@@ -53,15 +53,70 @@ int main(void) {
     lvdc_orbital_guidance_state_t g2;
     lvdc_orbital_guidance_reset(&g2);
     double chi_out[3] = { 9, 9, 9 };
-    lvdc_orbital_guidance_step(&g2, X_S, V_S, NULL, chi_out);
+    lvdc_orbital_guidance_step(&g2, X_S, V_S, NULL, NULL, chi_out);
     CHECK(chi_out[0] == 0.0 && chi_out[1] == 0.0 && chi_out[2] == 0.0,
           "no-capture CHI_FREEZE emits zero");
+
+    /* §5.5.3 Track Local Reference — alpha_IP = 0 (pure local
+     * horizontal, CSM forward along velocity). The vehicle is at
+     * TMX Table 4 cutoff conditions; MS4 is the identity for this
+     * test so R_4 = X_S. Expected chi_y ≈ -phi_i (range angle),
+     * chi_z ≈ 0, chi_x = ROLLA preset.
+     *
+     * With MS4 = I and X_S = (6.6e6, 0, 0):
+     *   R_4 = (6.6e6, 0, 0)
+     *   R_4_tp = 6.6e6
+     *   -X_4/R = -1, -Z_4/R = 0
+     *   SPITCH=0, CPITCH=1
+     *   sin(chi_y4) = -1
+     *   cos(chi_y4) =  0
+     *   chi_y4 = -pi/2
+     *   thrust_4 = (0, 0, 1); thrust_S = (0, 0, 1) via MS4^T = I
+     *   chi_y = atan2(-1, 0) = -pi/2   (per Eq. 4.4.86)
+     *   chi_z = asin(0) = 0            (per Eq. 4.4.87)
+     *   chi_x = ROLLA = 100° in radians
+     */
+    lvdc_orbital_guidance_state_t g3;
+    lvdc_orbital_guidance_reset(&g3);
+    g3.mode = LVDC_ORB_MODE_TRACK_LOCAL_REF;
+
+    double MS4_identity[3][3] = {
+        { 1.0, 0.0, 0.0 },
+        { 0.0, 1.0, 0.0 },
+        { 0.0, 0.0, 1.0 }
+    };
+    const double X_S_cutoff[3] = { 6.6e6, 0.0, 0.0 };
+    lvdc_orbital_timeline_row_t row_track = {
+        .t_rel_sec = 20.0,
+        .mode      = LVDC_ORB_MODE_TRACK_LOCAL_REF,
+        .chi_X_deg = 100.0,
+        .chi_Y_deg = 0.0,
+        .chi_Z_deg = 0.0,
+        .active    = 1,
+    };
+
+    double chi_tlr[3] = { 0.0, 0.0, 0.0 };
+    lvdc_orbital_guidance_step(&g3, X_S_cutoff, V_S, MS4_identity,
+                               &row_track, chi_tlr);
+    CHECK(CLOSE(chi_tlr[0], 100.0 * M_PI / 180.0),
+          "TLR chi_X = ROLLA (100 deg)");
+    CHECK(fabs(chi_tlr[1] - (-M_PI / 2.0)) < 1e-9,
+          "TLR chi_Y ≈ -pi/2 at purely-X_4 position");
+    CHECK(fabs(chi_tlr[2]) < 1e-9, "TLR chi_Z = 0");
+
+    /* chi_Z clamp: pathological chi_Z preset > 45° should saturate. */
+    lvdc_orbital_timeline_row_t row_clamp = row_track;
+    row_clamp.chi_Z_deg = 60.0;
+    lvdc_orbital_guidance_step(&g3, X_S_cutoff, V_S, MS4_identity,
+                               &row_clamp, chi_tlr);
+    CHECK(fabs(chi_tlr[2]) <= (M_PI / 4.0) + 1e-9,
+          "TLR chi_Z clamped to +/-45 deg");
 
     /* NULL guards. */
     lvdc_orbital_guidance_reset(NULL);
     lvdc_orbital_guidance_set_mode(NULL, LVDC_ORB_MODE_CHI_FREEZE,
                                    chi_last);
-    lvdc_orbital_guidance_step(NULL, X_S, V_S, NULL, chi_out);
+    lvdc_orbital_guidance_step(NULL, X_S, V_S, NULL, NULL, chi_out);
 
     if (g_fail == 0) {
         printf("test_orbital_guidance_smoke: ALL CHECKS PASSED\n");

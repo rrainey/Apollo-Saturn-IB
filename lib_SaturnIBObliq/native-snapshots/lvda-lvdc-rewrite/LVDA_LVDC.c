@@ -103,7 +103,6 @@ static lvdc_orbital_scheduler_state_t g_orbital_sched;
 static lvdc_orbital_timeline_state_t  g_orbital_tl;
 static lvdc_orbital_guidance_state_t  g_orbital_guid;
 static lvdc_sc_control_state_t        g_sc_control;
-static bool                           g_orbital_capture_pending;
 static double                         g_orbital_chi_rad[3];
 
 /* Latch state for the GRR and liftoff edges.  Live outside g_lvdc because
@@ -238,6 +237,19 @@ static void step_attitude_pipeline(const LVDA_LVDC_t *model,
         chi_cmd_rad[2] = g_chi_igm_rad[1];  /* yaw   */
     }
 
+    /* Orbital takeover (EDD §5.5). Once the orbital timeline has
+     * advanced (Row 0 fires at T4+0), guidance commands come from
+     * g_orbital_chi_rad, which the per-tick-guard block in
+     * compute_outputs updates before this pipeline runs. CHI_FREEZE
+     * holds the pre-cutoff gimbal angles, so routing is bit-for-bit
+     * no-op through T4+20 s; §5.5.3 Track Local Reference takes
+     * over at Row 1. */
+    if (g_orbital_guid.frozen) {
+        chi_cmd_rad[0] = g_orbital_chi_rad[0];
+        chi_cmd_rad[1] = g_orbital_chi_rad[1];
+        chi_cmd_rad[2] = g_orbital_chi_rad[2];
+    }
+
     /* Minor-loop command update (EDD §8.3.1 Eq. 8.3.1). On the MLS
      * edge recompute Δχ' = (χ − χ') / N; apply Δχ' each minor loop. */
     lvdc_minor_loop_step(&g_minor_loop, &g_params,
@@ -253,19 +265,6 @@ static void step_attitude_pipeline(const LVDA_LVDC_t *model,
     lvdc_dac_step(&g_dac, &g_params, psi_body_rad, dt_minor_sec,
                   psi_dac_rad);
 
-    /* --- EDD §5.5.1 χ-Freeze capture ------------------------------
-     * If the orbital timeline just advanced into CHI_FREEZE (edge
-     * flagged by the per-tick-guard block), snapshot the finalised
-     * chi_cmd_rad here. This runs AFTER the preigm → IGM → minor-loop
-     * composition, so the captured value is exactly what the pipeline
-     * last sent out. Phase B does not yet route the orbital output
-     * back into the pipeline — see LVDA_LVDC_compute_outputs. */
-    if (g_orbital_capture_pending) {
-        lvdc_orbital_guidance_set_mode(&g_orbital_guid,
-                                       LVDC_ORB_MODE_CHI_FREEZE,
-                                       chi_cmd_rad);
-        g_orbital_capture_pending = false;
-    }
 }
 
 /* ---------------------------------------------------------------------
@@ -306,7 +305,6 @@ void LVDA_LVDC_init(LVDA_LVDC_t* model) {
     lvdc_orbital_timeline_reset(&g_orbital_tl);
     lvdc_orbital_guidance_reset(&g_orbital_guid);
     lvdc_sc_control_reset(&g_sc_control);
-    g_orbital_capture_pending = false;
     g_orbital_chi_rad[0] = 0.0;
     g_orbital_chi_rad[1] = 0.0;
     g_orbital_chi_rad[2] = 0.0;
@@ -409,17 +407,31 @@ void LVDA_LVDC_compute_outputs(LVDA_LVDC_t* model) {
 
             if (g_orbital_tl.mode_changed && row != NULL) {
                 g_orbital_guid.mode = row->mode;
-                /* Capture of chi_cmd_rad for CHI_FREEZE runs inside
-                 * the next step_attitude_pipeline pass (see the
-                 * capture hook). Other modes capture presets now. */
                 if (row->mode == LVDC_ORB_MODE_CHI_FREEZE) {
-                    g_orbital_capture_pending = true;
+                    /* §5.5.1: snapshot the last boost gimbal command.
+                     * Rebuild it from preigm (roll + zero yaw) plus
+                     * the HSL-frozen IGM pitch/yaw in g_chi_igm_rad.
+                     * Post-cutoff these inputs are stable, so the
+                     * captured value equals what step_attitude_pipeline
+                     * is about to emit. */
+                    double chi_last[3];
+                    lvdc_preigm_chi_cmd(&g_params, g_lvdc.tb1.T1_sec,
+                                        chi_last);
+                    if (g_igm_enabled && g_igm_valid) {
+                        chi_last[1] = g_chi_igm_rad[0];
+                        chi_last[2] = g_chi_igm_rad[1];
+                    }
+                    lvdc_orbital_guidance_set_mode(
+                            &g_orbital_guid,
+                            LVDC_ORB_MODE_CHI_FREEZE,
+                            chi_last);
                 }
             }
 
             lvdc_orbital_guidance_step(&g_orbital_guid,
                                        g_lvdc.nav.X_S,
                                        g_lvdc.nav.V_Sg,
+                                       g_igm.MS4,
                                        row,
                                        g_orbital_chi_rad);
 

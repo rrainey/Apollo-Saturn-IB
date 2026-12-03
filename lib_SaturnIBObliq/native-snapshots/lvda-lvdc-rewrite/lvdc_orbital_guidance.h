@@ -43,15 +43,28 @@ void lvdc_orbital_guidance_set_mode(lvdc_orbital_guidance_state_t *s,
  *
  *   X_S      : orbital nav position in plumbline frame, m.
  *   V_S      : orbital nav velocity in plumbline frame, m/s.
- *   row      : current timeline row; carries preset angles.
+ *   MS4      : target-plane rotation (EDD Eq. 2.3.5). Built at
+ *              IGM init; the dispatcher passes g_igm.MS4 which
+ *              is valid once IGM has enabled. May be NULL only if
+ *              the active mode does not need it (CHI_FREEZE,
+ *              INERTIAL_HOLD).
+ *   row      : current timeline row. For TRACK_LOCAL_REF the row
+ *              fields are interpreted as:
+ *                chi_X_deg : ROLLA, preset gimbal-X in plumbline.
+ *                chi_Y_deg : alpha_IP, in-plane preset angle from
+ *                            local horizontal (0 = pure LH).
+ *                chi_Z_deg : out-of-plane preset (chi_z4 in deg).
  *   chi_out  : [0]=X, [1]=Y, [2]=Z gimbal command in radians.
  *
- * Phase A: stub. Writes zeros to chi_out if non-NULL.
+ * chi_Z (yaw) is clamped to ±45° per EDD §4.4.2.2 / §5.5.3.
+ * SMCY and SMCZ are zero during orbital mode (§4.4.2.2 narrative;
+ * Part II Table 1-1 sets SMC corrections to zero at T4+0).
  */
 void lvdc_orbital_guidance_step(
         lvdc_orbital_guidance_state_t *s,
         const double X_S[3],
         const double V_S[3],
+        double MS4[3][3],
         const lvdc_orbital_timeline_row_t *row,
         double chi_out_rad[3]);
 

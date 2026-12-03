@@ -1,6 +1,6 @@
 {
   "sim": {
-    "run_time_sec": 904.0,
+    "run_time_sec": 1330.0,
     "timeStep": 0.01,
     "final_output": "/tmp/as205-tm-x-62831-final.json",
     "csv_output": "/tmp/as205-tm-x-62831.csv"
@@ -20,5 +20,5 @@
     "pad_load_file": "-",
     "pad_load_start_sec": 15.0
   },
-  "_comment": "NASA-TM-X-62831 ops: 300s on pad + ~604s flight (GCS~614.6s after first motion). A_z=72° flight azimuth. Requires Obliq stack with tm-x-62831 model parameters."
+  "_comment": "NASA-TM-X-62831 ops: 300s on pad + ~1030s flight. Covers boost (GCS ~614.6s after first motion = sim_t ~914.6), EDD §5.5.1 CHI_FREEZE from T4+0, §5.5.3 Track Local Reference from T4+20, and the first ~3 rows of TM-X-62831 Table 8 Orbital Flight Listing (T4+24.63, 80, 130). A_z=72° flight azimuth."
 }
