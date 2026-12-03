@@ -92,6 +92,26 @@ The guidance loop runs on the Equation Defining Document cadences: the Boost Maj
 
 **EDD reference documents.** The Rev-A EDD Parts I and II, both Rev-C and Rev-K change documents for Parts I-II, the TM-X-62831 primary reference, and the TM-X-53956 wind reference all sit under `reference/` with Chandra OCR text alongside. The Rev-K Parts III-IV PDF (540 pages, 128 MB) exceeds GitHub's per-file limit; the OCR'd Markdown is in-repo, but the source PDF must be fetched from the Apollo document archive at <https://www.ibiblio.org/apollo/> and saved to `reference/lvdc_edd_saturn_ib_parts_iii_iv_rev_k.pdf`. See [`reference/README.md`](reference/README.md) for the full list.
 
+### Post-cutoff orbital mode
+
+The EDD §5 "Orbital Navigation and Guidance" implementation covers the first ~7 minutes after S-IVB cutoff (the tm-x-62831 scenario runs to sim_t 1330 s = T4 + 415 s):
+
+- **§5.5.1 χ-Freeze** from T4+0 holds the cutoff attitude inertially. The routing is proven bit-identical to the pre-§5 frozen preigm+IGM output through sim_t 934 s (= T4+19 s).
+- **§5.5.3 Track Local Reference** fires at T4+20 s per TMX Table 2A. Implements Eqs. 5.5.2–5.5.6 + 4.4.85–87. chi_Z clamped to ±45° per §4.4.2.2.
+- **§5.4 Scarborough predict-correct** navigation at 8-s cycles from T4+BN_5 (= T4+15 s, cited from EDD Part II Table 1-1 at II-1-19). Gravity uses the full S34/P34 zonal harmonics (§5.4.2.1). Position extrapolation per Eq. 5.4.1 at the guidance rate. Drag (§5.4.2.2 PRA-63 atmosphere) is deferred.
+- **§5.5.5 Spacecraft Control** (DI9) is wired end-to-end: `BatchConfig::DI9_window_start_sec/_end_sec` → `ExternalInputs_saturn_ib_stack::bDI9_SCControlOfSaturn` → LVDC. Rising edge snapshots and holds (MC27 bit 12); falling edge selects §5.5.5.1 Inertial Hold After S/C Control (bit 17) or §5.5.5.2 Track Local Reference After S/C Control (bit 16) based on the nominal timeline row. §5.5.5.2 reconstructs α_LH from the released θ via Eqs. 5.5.8–5.5.12.
+
+Fidelity probe against TM-X-62831 Table 8 "Orbital Flight Listing" first row (post-cutoff checkpoint at flight time 624.63 s, ~10 s after SECO, sim_t 924.63):
+
+| Quantity | TMX Table 8 | Simulation | Residual |
+|---|---:|---:|---:|
+| Fischer altitude | 227,951 m | 228,454 m | +503 m |
+| Radius magnitude \|Xe\| | 6,600,287 m | 6,600,719 m | +432 m |
+
+Residuals are consistent with the SECO precision floor (`memory/project_lvdc_precision_floor.md`). Phase D's Scarborough integrator is 3rd-order non-symplectic and carries a secular ~0.18 m/s radial drift on a 228 km near-circular orbit; over 10 min of orbital propagation this contributes an additional ~100 m. Extending the regression scenario to cover later Table 8 rows (flight time 1330 s and beyond needs sim_t ≥ 1630) is future work.
+
+**Deferred EDD §5 pieces:** §5.4.2.2 drag + PRA-63 atmosphere; §5.5.6 Guidance Reference Failure hardware path (D04/D06 + MC27 bit 15); §5.5.7 DCS commanded functions; §5.6 Telemetry acquisition / loss.
+
 ## Build
 
 You need CMake 3.16+, a C++17 compiler, git, and network access for the first configure.
@@ -110,8 +130,9 @@ The first configure clones Virtual AGC at a pinned commit into `third_party/virt
 ```bash
 cd data
 
-# Headless: TM-X-62831 launch profile, through insertion
-../build/batch_sim examples/AS-205-tm-x-62831.json --run-time 960 --final final.json --csv results.csv
+# Headless: TM-X-62831 launch profile, through insertion and
+# the first ~7 min of orbital mode (EDD §5).
+../build/batch_sim examples/AS-205-tm-x-62831.json --run-time 1330 --final final.json --csv results.csv
 ```
 
 See [docs/batch_sim.md](docs/batch_sim.md) and [docs/apolloa_gui.md](docs/apolloa_gui.md).
