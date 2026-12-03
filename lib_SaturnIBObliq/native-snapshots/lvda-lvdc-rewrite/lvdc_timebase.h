@@ -11,7 +11,9 @@
  *   T2 start : bSIBPropellantSensorDry rising edge
  *              (plant input, S-IB propellant depletion).
  *   T3 start : OECO event (T2 >= 6.2 s).
- *   T4 start : S-IVB engine start event (T3 >= 2.7 s).
+ *   T4 start : S-IVB cutoff (EDD §7.2.5 "Time Base 4 (S-IVB
+ *              Cutoff)"). Latched on the HSL cutoff edge the
+ *              dispatcher feeds into `siv_cutoff_edge` below.
  *
  * Discrete events (threshold form `bFoo = (Tn >= X)`), with
  * X values pulled from the current hand-edited LVDA_LVDC's

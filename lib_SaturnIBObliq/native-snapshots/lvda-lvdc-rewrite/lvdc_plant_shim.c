@@ -67,3 +67,27 @@ double s_MES_DCM[3][3] = {{1,0,0},{0,1,0},{0,0,1}};
  * (not a formal LVDA_LVDC input port) because the generated LVDA_LVDC.h
  * takes precedence over the rewrite's for same-directory includes. */
 int s_bGRR = 0;
+
+/* --- EDD §5 Spacecraft Control interface (Phase B) -----------------
+ *
+ * Carried as shim globals rather than formal LVDA_LVDC_inputs_t /
+ * outputs_t fields, matching the s_bGRR pattern above. The plant does
+ * not yet write s_bDI9_sc_control; future CM-side work will source it.
+ *
+ * s_T4_sec and the MC27 bits are LVDC-authored and the plant reads
+ * them for telemetry emission. The dispatcher publishes s_T4_sec once
+ * per BML from the timebase state.
+ */
+
+/* Spacecraft Control inputs. */
+int    s_bDI9_sc_control  = 0;   /* §5.5.5 DI9 "S/C Control of Saturn". */
+
+/* LVDC-published orbital state. */
+double s_T4_sec           = 0.0; /* Elapsed Time Base 4, seconds. */
+int    s_orbital_mode     = 0;   /* 1 while T4 >= BN_5 (§5.3). */
+
+/* MC27 orbital state bits (§5.5). */
+int    s_MC27_bit10_track_local_ref = 0;  /* §5.5.3 active. */
+int    s_MC27_bit11_inertial_hold   = 0;  /* §5.5.1 or §5.5.2 active. */
+int    s_MC27_bit12_sc_control      = 0;  /* mirrors s_bDI9_sc_control latched. */
+int    s_MC27_bit15_grf             = 0;  /* §5.5.6 GRF detected. */

@@ -6,7 +6,8 @@
  *   - T1 latches on bLiftoff rising edge.
  *   - T2 latches on bPropDry rising edge.
  *   - T3 latches 6.2 s after T2.
- *   - T4 latches 2.7 s after T3.
+ *   - T4 latches on S-IVB cutoff edge (EDD §7.2.5), not on
+ *     S-IVB engine start.
  *   - Each discrete fires at the correct threshold.
  *   - SIV cutoff is persistent once latched.
  *   - NULL guards don't crash.
@@ -99,23 +100,31 @@ int main(void) {
     CHECK(d.bSIBStageSep, "stage sep past T3 = 1.38");
     CHECK(d.bSimulinkSIVBEnable, "SIVB enable past T3 = 1.38");
 
-    /* T3 > 2.7: SIVEngineStart, T4 starts. */
+    /* T3 > 2.7: SIVEngineStart fires. T4 does NOT start here —
+     * EDD §7.2.5 ties T4 to cutoff, not engine start. */
     lvdc_timebase_step(&s, 239.1, true, true, false);
-    CHECK(s.started[3], "T4 started at SIV start threshold");
+    CHECK(!s.started[3], "T4 not started at SIV engine start");
     lvdc_timebase_discretes(&s, 239.1, &d);
     CHECK(d.bSIVEngineStart, "SIVB engine start past T3 = 2.7");
     CHECK(d.bSIVBurn, "SIVBurn active");
     CHECK(!d.bSIVCoast, "coast is false during burn");
 
     /* --------------------------------------------------------------
-     * SIV cutoff latch.
+     * SIV cutoff latch — EDD §7.2.5: TB4 starts on the cutoff edge.
      * ------------------------------------------------------------ */
     CHECK(!d.bSIVCutoff, "cutoff not yet latched");
 
     lvdc_timebase_step(&s, 500.0, true, true, true);
+    CHECK(s.started[3], "T4 started on cutoff edge");
+    CHECK_CLOSE(s.t_start[3], 500.0, 1e-15, "T4 start = 500");
     lvdc_timebase_discretes(&s, 500.0, &d);
     CHECK(d.bSIVCutoff, "cutoff latched on edge");
     CHECK(!d.bSIVBurn, "SIVBurn false after cutoff");
+
+    /* 20 s later: T4 = 20. */
+    lvdc_timebase_step(&s, 520.0, true, true, false);
+    CHECK_CLOSE(lvdc_timebase_T4_sec(&s, 520.0), 20.0, 1e-15,
+                "T4 at cutoff+20 is 20 s");
 
     /* Edge goes away — cutoff STAYS latched. */
     lvdc_timebase_step(&s, 600.0, true, true, false);

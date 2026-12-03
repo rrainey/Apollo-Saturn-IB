@@ -61,14 +61,12 @@ void lvdc_timebase_step(lvdc_timebase_state_t *s,
         start_base(s, TB3, now_sec);
     }
 
-    /* T4 : S-IVB engine start threshold on T3. */
-    if (s->started[TB3]
-        && elapsed(s, TB3, now_sec) >= SIV_START_THRESH_SEC) {
-        start_base(s, TB4, now_sec);
-    }
-
-    /* SIV cutoff latch. */
+    /* T4 : S-IVB cutoff (EDD §7.2.5). The HSL (Eqs. 4.4.88-94)
+     * fires `siv_cutoff_edge` once at cutoff; TB4 latches on the
+     * same edge. Prior code mislabelled S-IVB engine start as T4;
+     * see memory/project_tb4_latch_bug.md. */
     if (siv_cutoff_edge) {
+        start_base(s, TB4, now_sec);
         s->siv_cutoff_latched = true;
     }
 }

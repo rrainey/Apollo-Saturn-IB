@@ -337,6 +337,14 @@ void LVDA_LVDC_compute_outputs(LVDA_LVDC_t* model) {
                            model->inputs.bSIBPropellantSensorDry,
                            cutoff_edge_this_tick);
 
+        /* Publish T4 elapsed to the shim global so the plant layer
+         * (and the orbital modules in Phase B+) can observe it.
+         * Zero until the TB4 latch fires on HSL cutoff (§7.2.5). */
+        {
+            extern double s_T4_sec;
+            s_T4_sec = lvdc_timebase_T4_sec(&g_timebase, model->time);
+        }
+
         /* Update T1_sec (time since liftoff). Stays at zero until the
          * bLiftoff edge fires. The GRR latch (bGRR edge) sets
          * sensor.liftoff_latched but does not start T1 — T1 is strictly
