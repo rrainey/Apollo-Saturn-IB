@@ -91,3 +91,5 @@ int    s_MC27_bit10_track_local_ref = 0;  /* §5.5.3 active. */
 int    s_MC27_bit11_inertial_hold   = 0;  /* §5.5.1 or §5.5.2 active. */
 int    s_MC27_bit12_sc_control      = 0;  /* mirrors s_bDI9_sc_control latched. */
 int    s_MC27_bit15_grf             = 0;  /* §5.5.6 GRF detected. */
+int    s_MC27_bit16_tlr_after_sc    = 0;  /* §5.5.5.2 active. */
+int    s_MC27_bit17_inertial_hold_after_sc = 0;  /* §5.5.5.1 active. */

@@ -68,6 +68,19 @@ void lvdc_orbital_guidance_step(
         const lvdc_orbital_timeline_row_t *row,
         double chi_out_rad[3]);
 
+/* EDD §5.5.3 Eqs. 5.5.2-5.5.6 + 4.4.85-87 — Track Local Reference
+ * gimbal commands for a single pass. Exposed so §5.5.5.2 (TLR
+ * After S/C Control, lvdc_sc_control) can run the same math with a
+ * reconstructed row preset.
+ *
+ * Caller must provide a non-null row and MS4. chi_Z is clamped to
+ * ±45° per §4.4.2.2. SMCY = SMCZ = 0 (orbital-mode convention). */
+void lvdc_orbital_track_local_ref(
+        const double X_S[3],
+        double MS4[3][3],
+        const lvdc_orbital_timeline_row_t *row,
+        double chi_out_rad[3]);
+
 #ifdef __cplusplus
 }
 #endif

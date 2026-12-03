@@ -479,17 +479,25 @@ void LVDA_LVDC_compute_outputs(LVDA_LVDC_t* model) {
                                        row,
                                        g_orbital_chi_rad);
 
-            /* S/C Control (§5.5.5). DI9 comes from the shim. On the
-             * rising edge the state machine snapshots the current
-             * orbital gimbal command; while DI9 is high it overrides
-             * g_orbital_chi_rad with that snapshot so the attitude
-             * pipeline holds inertially regardless of what the
-             * timeline is computing. */
+            /* S/C Control (§5.5.5, §5.5.5.1, §5.5.5.2). DI9 comes
+             * from the shim. On the rising edge the state machine
+             * snapshots the current orbital gimbal command; on the
+             * falling edge it picks either inertial hold (§5.5.5.1)
+             * or TLR-after-SC (§5.5.5.2) based on the nominal row.
+             * Whenever an override is active it supersedes the
+             * orbital guidance output. */
             extern int s_bDI9_sc_control;
+            double theta_rad[3];
+            deg_to_rad_vec(model->inputs.Theta_deg, theta_rad);
             lvdc_sc_control_outputs_t sc_out;
             lvdc_sc_control_step(&g_sc_control,
                                  s_bDI9_sc_control != 0,
                                  g_orbital_chi_rad,
+                                 theta_rad,
+                                 X_for_guid,
+                                 g_igm.MS4,
+                                 row,
+                                 g_orbital_tl.mode_changed,
                                  &sc_out);
             if (sc_out.override_chi) {
                 g_orbital_chi_rad[0] = sc_out.chi_out_rad[0];
@@ -505,16 +513,28 @@ void LVDA_LVDC_compute_outputs(LVDA_LVDC_t* model) {
             extern int s_MC27_bit15_grf;
             s_orbital_mode = g_orbital_sched.orbital_mode_active ? 1 : 0;
             s_MC27_bit10_track_local_ref =
-                (g_orbital_guid.mode == LVDC_ORB_MODE_TRACK_LOCAL_REF)
+                (g_orbital_guid.mode == LVDC_ORB_MODE_TRACK_LOCAL_REF
+                 && !sc_out.sc_control_active
+                 && !sc_out.mc27_bit16_tlr_after_sc
+                 && !sc_out.mc27_bit17_inertial_after_sc)
                     ? 1 : 0;
             s_MC27_bit11_inertial_hold =
-                (g_orbital_guid.mode == LVDC_ORB_MODE_CHI_FREEZE
-                 || g_orbital_guid.mode == LVDC_ORB_MODE_INERTIAL_HOLD
-                 || g_orbital_guid.mode == LVDC_ORB_MODE_INERTIAL_HOLD_OF_LR)
+                ((g_orbital_guid.mode == LVDC_ORB_MODE_CHI_FREEZE
+                  || g_orbital_guid.mode == LVDC_ORB_MODE_INERTIAL_HOLD
+                  || g_orbital_guid.mode == LVDC_ORB_MODE_INERTIAL_HOLD_OF_LR)
+                 && !sc_out.sc_control_active
+                 && !sc_out.mc27_bit16_tlr_after_sc
+                 && !sc_out.mc27_bit17_inertial_after_sc)
                     ? 1 : 0;
             s_MC27_bit12_sc_control =
                 sc_out.sc_control_active ? 1 : 0;
             s_MC27_bit15_grf = sc_out.mc27_grf ? 1 : 0;
+            extern int s_MC27_bit16_tlr_after_sc;
+            extern int s_MC27_bit17_inertial_hold_after_sc;
+            s_MC27_bit16_tlr_after_sc =
+                sc_out.mc27_bit16_tlr_after_sc ? 1 : 0;
+            s_MC27_bit17_inertial_hold_after_sc =
+                sc_out.mc27_bit17_inertial_after_sc ? 1 : 0;
 
             (void)passes; /* Pass flags consumed by Phase C+. */
         }

@@ -57,7 +57,9 @@ void lvdc_orbital_guidance_set_mode(lvdc_orbital_guidance_state_t *s,
 /* EDD §5.5.3 Eqs. 5.5.2-5.5.6: Track Local Reference.
  *
  * Writes chi_X, chi_Y, chi_Z gimbal commands (radians) into out.
- * Caller guarantees row != NULL and MS4 valid. */
+ * Caller guarantees row != NULL and MS4 valid. Public via the
+ * lvdc_orbital_track_local_ref() wrapper at the bottom of this
+ * file so sc_control (§5.5.5.2) can reuse it. */
 static void track_local_ref(const double X_S[3],
                             double MS4[3][3],
                             const lvdc_orbital_timeline_row_t *row,
@@ -170,4 +172,21 @@ void lvdc_orbital_guidance_step(
     s->chi_rad[0] = chi_local[0];
     s->chi_rad[1] = chi_local[1];
     s->chi_rad[2] = chi_local[2];
+}
+
+/* Public wrapper for the §5.5.3 math. Allows sc_control to reuse
+ * it when §5.5.5.2 reconstructs a post-S/C-control TLR preset. */
+void lvdc_orbital_track_local_ref(
+        const double X_S[3],
+        double MS4[3][3],
+        const lvdc_orbital_timeline_row_t *row,
+        double chi_out_rad[3]) {
+    if (X_S == NULL || MS4 == NULL || row == NULL
+        || chi_out_rad == NULL) {
+        if (chi_out_rad != NULL) {
+            chi_out_rad[0] = chi_out_rad[1] = chi_out_rad[2] = 0.0;
+        }
+        return;
+    }
+    track_local_ref(X_S, MS4, row, chi_out_rad);
 }
