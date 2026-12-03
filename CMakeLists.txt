@@ -75,6 +75,13 @@ if(LVDC_USE_REWRITE)
         ${LVDC_REWRITE_DIR}/lvdc_timebase.c
         ${LVDC_REWRITE_DIR}/lvdc_hsl.c
         ${LVDC_REWRITE_DIR}/lvdc_plant_shim.c
+        # Phase A/B: orbital-mode (EDD §5) modules.
+        ${LVDC_REWRITE_DIR}/lvdc_orbital_params.c
+        ${LVDC_REWRITE_DIR}/lvdc_orbital_scheduler.c
+        ${LVDC_REWRITE_DIR}/lvdc_orbital_nav.c
+        ${LVDC_REWRITE_DIR}/lvdc_orbital_guidance.c
+        ${LVDC_REWRITE_DIR}/lvdc_orbital_timeline.c
+        ${LVDC_REWRITE_DIR}/lvdc_sc_control.c
     )
     set(LVDC_INCLUDE_DIR ${LVDC_REWRITE_DIR})
 else()

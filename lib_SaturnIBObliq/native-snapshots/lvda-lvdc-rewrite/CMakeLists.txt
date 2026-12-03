@@ -183,3 +183,33 @@ target_compile_options(test_hsl_smoke PRIVATE
 )
 add_test(NAME lvdc_rewrite_hsl_smoke
          COMMAND $<TARGET_FILE:test_hsl_smoke>)
+
+# Phase B.3 — orbital scheduler cadence boundaries (EDD §5.2).
+add_executable(test_orbital_scheduler_smoke
+               tests/test_orbital_scheduler_smoke.c)
+target_link_libraries(test_orbital_scheduler_smoke PRIVATE lvdc_rewrite)
+target_compile_options(test_orbital_scheduler_smoke PRIVATE
+    -Wall -Wextra -Wpedantic -Wshadow -Wmissing-prototypes
+)
+add_test(NAME lvdc_rewrite_orbital_scheduler_smoke
+         COMMAND $<TARGET_FILE:test_orbital_scheduler_smoke>)
+
+# Phase B.4 — orbital attitude timeline walker (EDD §5.5 + TMX 2A).
+add_executable(test_orbital_timeline_smoke
+               tests/test_orbital_timeline_smoke.c)
+target_link_libraries(test_orbital_timeline_smoke PRIVATE lvdc_rewrite)
+target_compile_options(test_orbital_timeline_smoke PRIVATE
+    -Wall -Wextra -Wpedantic -Wshadow -Wmissing-prototypes
+)
+add_test(NAME lvdc_rewrite_orbital_timeline_smoke
+         COMMAND $<TARGET_FILE:test_orbital_timeline_smoke>)
+
+# Phase B.5 — χ-Freeze guidance mode (EDD §5.5.1).
+add_executable(test_orbital_guidance_smoke
+               tests/test_orbital_guidance_smoke.c)
+target_link_libraries(test_orbital_guidance_smoke PRIVATE lvdc_rewrite)
+target_compile_options(test_orbital_guidance_smoke PRIVATE
+    -Wall -Wextra -Wpedantic -Wshadow -Wmissing-prototypes
+)
+add_test(NAME lvdc_rewrite_orbital_guidance_smoke
+         COMMAND $<TARGET_FILE:test_orbital_guidance_smoke>)

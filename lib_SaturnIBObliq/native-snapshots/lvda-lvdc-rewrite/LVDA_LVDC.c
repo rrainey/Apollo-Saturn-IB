@@ -31,8 +31,13 @@
 #include "lvdc_minor_loop.h"
 #include "lvdc_moverf.h"
 #include "lvdc_nav.h"
+#include "lvdc_orbital_guidance.h"
+#include "lvdc_orbital_params.h"
+#include "lvdc_orbital_scheduler.h"
+#include "lvdc_orbital_timeline.h"
 #include "lvdc_params.h"
 #include "lvdc_preigm.h"
+#include "lvdc_sc_control.h"
 #include "lvdc_timebase.h"
 
 #include <math.h>
@@ -86,6 +91,20 @@ static lvdc_timebase_state_t    g_timebase;
  * fires the cutoff edge into the time-base state machine. */
 static lvdc_hsl_state_t         g_hsl;
 static bool                     g_hsl_cutoff_edge_pending;
+
+/* Orbital-mode state (EDD §5). Phase B runs scheduler + timeline +
+ * guidance each tick once TB4 has latched, publishes T4_sec /
+ * orbital_mode / MC27 bits to the shim globals, but does NOT yet
+ * route the guidance output into the attitude pipeline. Phase C
+ * will swap chi_cmd_rad to g_orbital_chi_rad once §5.5.3 Track
+ * Local Reference is implemented. */
+static lvdc_orbital_params_t        g_orbital_params;
+static lvdc_orbital_scheduler_state_t g_orbital_sched;
+static lvdc_orbital_timeline_state_t  g_orbital_tl;
+static lvdc_orbital_guidance_state_t  g_orbital_guid;
+static lvdc_sc_control_state_t        g_sc_control;
+static bool                           g_orbital_capture_pending;
+static double                         g_orbital_chi_rad[3];
 
 /* Latch state for the GRR and liftoff edges.  Live outside g_lvdc because
  * g_lvdc.sensor.liftoff_latched is the "has it ever fired" flag; these
@@ -233,6 +252,20 @@ static void step_attitude_pipeline(const LVDA_LVDC_t *model,
     /* Rate limit, saturate, quantize (EDD §8.2.3). */
     lvdc_dac_step(&g_dac, &g_params, psi_body_rad, dt_minor_sec,
                   psi_dac_rad);
+
+    /* --- EDD §5.5.1 χ-Freeze capture ------------------------------
+     * If the orbital timeline just advanced into CHI_FREEZE (edge
+     * flagged by the per-tick-guard block), snapshot the finalised
+     * chi_cmd_rad here. This runs AFTER the preigm → IGM → minor-loop
+     * composition, so the captured value is exactly what the pipeline
+     * last sent out. Phase B does not yet route the orbital output
+     * back into the pipeline — see LVDA_LVDC_compute_outputs. */
+    if (g_orbital_capture_pending) {
+        lvdc_orbital_guidance_set_mode(&g_orbital_guid,
+                                       LVDC_ORB_MODE_CHI_FREEZE,
+                                       chi_cmd_rad);
+        g_orbital_capture_pending = false;
+    }
 }
 
 /* ---------------------------------------------------------------------
@@ -266,6 +299,17 @@ void LVDA_LVDC_init(LVDA_LVDC_t* model) {
     lvdc_timebase_reset(&g_timebase);
     lvdc_hsl_reset(&g_hsl);
     g_hsl_cutoff_edge_pending = false;
+
+    /* Orbital mode (EDD §5). */
+    g_orbital_params = lvdc_orbital_params_as205();
+    lvdc_orbital_scheduler_reset(&g_orbital_sched);
+    lvdc_orbital_timeline_reset(&g_orbital_tl);
+    lvdc_orbital_guidance_reset(&g_orbital_guid);
+    lvdc_sc_control_reset(&g_sc_control);
+    g_orbital_capture_pending = false;
+    g_orbital_chi_rad[0] = 0.0;
+    g_orbital_chi_rad[1] = 0.0;
+    g_orbital_chi_rad[2] = 0.0;
 
     /* Open the debug trace if requested. */
     if (g_igm_dbg_fp) { fclose(g_igm_dbg_fp); g_igm_dbg_fp = NULL; }
@@ -340,9 +384,75 @@ void LVDA_LVDC_compute_outputs(LVDA_LVDC_t* model) {
         /* Publish T4 elapsed to the shim global so the plant layer
          * (and the orbital modules in Phase B+) can observe it.
          * Zero until the TB4 latch fires on HSL cutoff (§7.2.5). */
+        const double t4_sec_now =
+            lvdc_timebase_T4_sec(&g_timebase, model->time);
         {
             extern double s_T4_sec;
-            s_T4_sec = lvdc_timebase_T4_sec(&g_timebase, model->time);
+            s_T4_sec = t4_sec_now;
+        }
+
+        /* --- Orbital mode (EDD §5) ------------------------------
+         * Active once TB4 has latched. Scheduler + timeline + guidance
+         * step here; the step_attitude_pipeline capture hook completes
+         * the §5.5.1 χ-Freeze on the mode-change edge. Phase B stops
+         * short of routing g_orbital_chi_rad into chi_cmd_rad, so
+         * attitude output is unchanged by this block today. */
+        if (g_timebase.started[3] /* TB4 */) {
+            lvdc_orbital_passes_t passes;
+            lvdc_orbital_scheduler_step(&g_orbital_sched, t4_sec_now,
+                                        g_orbital_params.BN_5_sec,
+                                        &passes);
+
+            const lvdc_orbital_timeline_row_t *row = NULL;
+            lvdc_orbital_timeline_step(&g_orbital_tl, t4_sec_now,
+                                       &g_orbital_params, &row);
+
+            if (g_orbital_tl.mode_changed && row != NULL) {
+                g_orbital_guid.mode = row->mode;
+                /* Capture of chi_cmd_rad for CHI_FREEZE runs inside
+                 * the next step_attitude_pipeline pass (see the
+                 * capture hook). Other modes capture presets now. */
+                if (row->mode == LVDC_ORB_MODE_CHI_FREEZE) {
+                    g_orbital_capture_pending = true;
+                }
+            }
+
+            lvdc_orbital_guidance_step(&g_orbital_guid,
+                                       g_lvdc.nav.X_S,
+                                       g_lvdc.nav.V_Sg,
+                                       row,
+                                       g_orbital_chi_rad);
+
+            /* S/C Control (§5.5.5). DI9 comes from the shim; outputs
+             * publish MC27 bit 12 and the GRF discretes. Phase B
+             * wires the state machine only — no attitude override. */
+            extern int s_bDI9_sc_control;
+            lvdc_sc_control_outputs_t sc_out;
+            lvdc_sc_control_step(&g_sc_control,
+                                 s_bDI9_sc_control != 0,
+                                 g_orbital_chi_rad,
+                                 &sc_out);
+
+            /* Publish §5 state bits. */
+            extern int s_orbital_mode;
+            extern int s_MC27_bit10_track_local_ref;
+            extern int s_MC27_bit11_inertial_hold;
+            extern int s_MC27_bit12_sc_control;
+            extern int s_MC27_bit15_grf;
+            s_orbital_mode = g_orbital_sched.orbital_mode_active ? 1 : 0;
+            s_MC27_bit10_track_local_ref =
+                (g_orbital_guid.mode == LVDC_ORB_MODE_TRACK_LOCAL_REF)
+                    ? 1 : 0;
+            s_MC27_bit11_inertial_hold =
+                (g_orbital_guid.mode == LVDC_ORB_MODE_CHI_FREEZE
+                 || g_orbital_guid.mode == LVDC_ORB_MODE_INERTIAL_HOLD
+                 || g_orbital_guid.mode == LVDC_ORB_MODE_INERTIAL_HOLD_OF_LR)
+                    ? 1 : 0;
+            s_MC27_bit12_sc_control =
+                sc_out.sc_control_active ? 1 : 0;
+            s_MC27_bit15_grf = sc_out.mc27_grf ? 1 : 0;
+
+            (void)passes; /* Pass flags consumed by Phase C+. */
         }
 
         /* Update T1_sec (time since liftoff). Stays at zero until the
