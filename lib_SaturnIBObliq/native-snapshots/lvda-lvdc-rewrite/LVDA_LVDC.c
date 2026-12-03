@@ -479,15 +479,23 @@ void LVDA_LVDC_compute_outputs(LVDA_LVDC_t* model) {
                                        row,
                                        g_orbital_chi_rad);
 
-            /* S/C Control (§5.5.5). DI9 comes from the shim; outputs
-             * publish MC27 bit 12 and the GRF discretes. Phase B
-             * wires the state machine only — no attitude override. */
+            /* S/C Control (§5.5.5). DI9 comes from the shim. On the
+             * rising edge the state machine snapshots the current
+             * orbital gimbal command; while DI9 is high it overrides
+             * g_orbital_chi_rad with that snapshot so the attitude
+             * pipeline holds inertially regardless of what the
+             * timeline is computing. */
             extern int s_bDI9_sc_control;
             lvdc_sc_control_outputs_t sc_out;
             lvdc_sc_control_step(&g_sc_control,
                                  s_bDI9_sc_control != 0,
                                  g_orbital_chi_rad,
                                  &sc_out);
+            if (sc_out.override_chi) {
+                g_orbital_chi_rad[0] = sc_out.chi_out_rad[0];
+                g_orbital_chi_rad[1] = sc_out.chi_out_rad[1];
+                g_orbital_chi_rad[2] = sc_out.chi_out_rad[2];
+            }
 
             /* Publish §5 state bits. */
             extern int s_orbital_mode;

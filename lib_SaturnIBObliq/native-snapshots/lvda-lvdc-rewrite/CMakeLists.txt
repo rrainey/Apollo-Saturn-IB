@@ -223,3 +223,13 @@ target_compile_options(test_orbital_nav_smoke PRIVATE
 )
 add_test(NAME lvdc_rewrite_orbital_nav_smoke
          COMMAND $<TARGET_FILE:test_orbital_nav_smoke>)
+
+# Phase E — §5.5.5 S/C Control snapshot-and-hold state machine.
+add_executable(test_sc_control_smoke
+               tests/test_sc_control_smoke.c)
+target_link_libraries(test_sc_control_smoke PRIVATE lvdc_rewrite)
+target_compile_options(test_sc_control_smoke PRIVATE
+    -Wall -Wextra -Wpedantic -Wshadow -Wmissing-prototypes
+)
+add_test(NAME lvdc_rewrite_sc_control_smoke
+         COMMAND $<TARGET_FILE:test_sc_control_smoke>)
