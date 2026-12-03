@@ -28,6 +28,12 @@ typedef struct _ExternalInputs_saturn_ib_stack_tag {
    * occurs 5 s before liftoff).  Earth-rotation shift applied to MES is
    * (T_L_prime_sec + GRR_offset_sec) * omega_E_deg_per_sec. */
   real_T GRR_offset_sec;
+  /* EDD §5.5.5 Discrete Input 9 "S/C Control of Saturn".  Logic 1 while
+   * the CSM FCC has taken control of the stack; the LVDC freezes
+   * attitude commands and asserts MC27 bit 12 for the duration.  Driven
+   * externally — by a future CSM / AGC source, or by the BatchConfig
+   * time-window for test scenarios. */
+  boolean_T bDI9_SCControlOfSaturn;
 } ExternalInputs_saturn_ib_stack;
 
 typedef struct _ExternalOutputs_saturn_ib_stack_tag {

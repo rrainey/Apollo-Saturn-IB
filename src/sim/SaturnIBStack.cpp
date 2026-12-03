@@ -73,7 +73,9 @@ SaturnIBStack::BatchConfig::BatchConfig()
     : pad_load_start_sec(-1.0),
       A_z_deg(std::numeric_limits<double>::quiet_NaN()),
       T_L_prime_sec(-1.0),
-      GRR_offset_sec(std::numeric_limits<double>::quiet_NaN())
+      GRR_offset_sec(std::numeric_limits<double>::quiet_NaN()),
+      DI9_window_start_sec(std::numeric_limits<double>::quiet_NaN()),
+      DI9_window_end_sec(std::numeric_limits<double>::quiet_NaN())
 {
     for (int i = 0; i < 3; ++i)
         CG_LLA_deg_m[i] = std::numeric_limits<double>::quiet_NaN();
@@ -202,6 +204,11 @@ SaturnIBStack::SaturnIBStack(const BatchConfig & config)
     pModelInputs->T_L_prime_sec = (config.T_L_prime_sec < 0) ? 300.0 : config.T_L_prime_sec;
     pModelInputs->GRR_offset_sec = std::isnan(config.GRR_offset_sec) ? -5.0 : config.GRR_offset_sec;
 
+    /* EDD §5.5.5 DI9 — captured from config; checked each TimeStep. */
+    m_DI9_window_start_sec = config.DI9_window_start_sec;
+    m_DI9_window_end_sec   = config.DI9_window_end_sec;
+    pModelInputs->bDI9_SCControlOfSaturn = 0;
+
     m_dFDAI_Roll_deg = 0.0;
     m_dFDAI_Pitch_deg = 0.0;
     m_dFDAI_Yaw_deg = 0.0;
@@ -278,6 +285,16 @@ SaturnIBStack::TimeStep( double dDeltaT_sec )
                                 pModelOut->OUT22[OUT22_Ve_y_mps],
                                 pModelOut->OUT22[OUT22_Ve_z_mps] );
         m_pAgcBridge->OnTimeStepBegin(elapsed, pad_pos, pad_vel);
+
+        /* EDD §5.5.5 DI9 — drive the plant input from the scenario's
+         * time-window schedule. Both sentinels NaN keeps DI9 low. */
+        bool di9 = false;
+        if (!std::isnan(m_DI9_window_start_sec)
+            && !std::isnan(m_DI9_window_end_sec)) {
+            di9 = (elapsed >= m_DI9_window_start_sec)
+               && (elapsed <  m_DI9_window_end_sec);
+        }
+        m_inputs.bDI9_SCControlOfSaturn = di9 ? 1 : 0;
     }
 
     // Recover current IMU Gimbal angles from the CM-to-SM transform.

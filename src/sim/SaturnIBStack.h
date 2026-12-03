@@ -77,6 +77,16 @@ public:
         double      T_L_prime_sec;         // <0 = 300.0
         double      GRR_offset_sec;        // NaN = -5.0 (AS-205 per TM-X-62831)
         double      q_ECItoSM[4];          // {NaN,...} = historical default
+        // EDD §5.5.5 DI9 ("S/C Control of Saturn") test-driver window.
+        // Both NaN (default) = DI9 stays low throughout the run. When
+        // set, DI9 is high for sim_t in [DI9_window_start_sec,
+        // DI9_window_end_sec).  TMX Table 2A's manual-control window
+        // for AS-205 is tb4 + 8995..9175 s; any window exercises the
+        // state machine.  Future CSM/AGC sources will write DI9
+        // directly into ExternalInputs instead of relying on this
+        // schedule.
+        double      DI9_window_start_sec;  // NaN = never
+        double      DI9_window_end_sec;    // NaN = never
 
         BatchConfig();
     };
@@ -207,6 +217,10 @@ protected:
     double m_dIMU_OGAResolver_deg;
     double m_dIMU_IGAResolver_deg;
     double m_dIMU_MGAResolver_deg;
+
+    /* EDD §5.5.5 DI9 test-driver window. NaN sentinels = never fires. */
+    double m_DI9_window_start_sec;
+    double m_DI9_window_end_sec;
 
     /* Last gimbal angle sent to the CMC (bridge writes, stack reads from
      * UpdateDebugText).  Kept on stack so debug text has no AGC dependency. */

@@ -172,6 +172,10 @@ RunConfig load_config(const std::string &path) {
         cfg.sat.A_z_deg        = get_dbl(m, "A_z_deg",       cfg.sat.A_z_deg);
         cfg.sat.T_L_prime_sec  = get_dbl(m, "T_L_prime_sec", cfg.sat.T_L_prime_sec);
         cfg.sat.GRR_offset_sec = get_dbl(m, "GRR_offset_sec", cfg.sat.GRR_offset_sec);
+        cfg.sat.DI9_window_start_sec =
+            get_dbl(m, "DI9_window_start_sec", cfg.sat.DI9_window_start_sec);
+        cfg.sat.DI9_window_end_sec   =
+            get_dbl(m, "DI9_window_end_sec",   cfg.sat.DI9_window_end_sec);
         parse_array_3(m, "CG_LLA_deg_m", cfg.sat.CG_LLA_deg_m);
         parse_array_4(m, "q_ECItoSM",    cfg.sat.q_ECItoSM);
     }

@@ -63,6 +63,12 @@ void saturn_ib_stack_apply_external_inputs(
   model->inputs.T_L_prime_sec = in->T_L_prime_sec;
   model->inputs.GRR_offset_sec = in->GRR_offset_sec;
 
+  /* EDD §5.5.5 DI9 — mirror the plant-level input into the LVDC's
+   * shim global each step. The plant proper does not use DI9; the
+   * rewrite's lvdc_sc_control reads s_bDI9_sc_control. */
+  extern int s_bDI9_sc_control;
+  s_bDI9_sc_control = in->bDI9_SCControlOfSaturn ? 1 : 0;
+
   /* One-time IC reseed after inputs are live (not every step). */
   if (!saturn_ib_stack_ics_seeded) {
     saturn_ib_stack_evaluate_algebraic(model);
