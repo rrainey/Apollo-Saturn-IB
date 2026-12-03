@@ -26,6 +26,13 @@ add_library(lvdc_rewrite STATIC
     lvdc_timebase.c
     lvdc_hsl.c
     lvdc_plant_shim.c
+    # Phase A: orbital-mode (EDD §5) scaffolding. Stubs only.
+    lvdc_orbital_params.c
+    lvdc_orbital_scheduler.c
+    lvdc_orbital_nav.c
+    lvdc_orbital_guidance.c
+    lvdc_orbital_timeline.c
+    lvdc_sc_control.c
 )
 
 target_include_directories(lvdc_rewrite
