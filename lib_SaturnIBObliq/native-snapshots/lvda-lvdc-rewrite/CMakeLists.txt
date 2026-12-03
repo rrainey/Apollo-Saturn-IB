@@ -213,3 +213,13 @@ target_compile_options(test_orbital_guidance_smoke PRIVATE
 )
 add_test(NAME lvdc_rewrite_orbital_guidance_smoke
          COMMAND $<TARGET_FILE:test_orbital_guidance_smoke>)
+
+# Phase D — §5.4 orbital nav Scarborough integrator.
+add_executable(test_orbital_nav_smoke
+               tests/test_orbital_nav_smoke.c)
+target_link_libraries(test_orbital_nav_smoke PRIVATE lvdc_rewrite)
+target_compile_options(test_orbital_nav_smoke PRIVATE
+    -Wall -Wextra -Wpedantic -Wshadow -Wmissing-prototypes
+)
+add_test(NAME lvdc_rewrite_orbital_nav_smoke
+         COMMAND $<TARGET_FILE:test_orbital_nav_smoke>)

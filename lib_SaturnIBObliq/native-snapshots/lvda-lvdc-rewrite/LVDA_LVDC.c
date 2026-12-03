@@ -32,6 +32,7 @@
 #include "lvdc_moverf.h"
 #include "lvdc_nav.h"
 #include "lvdc_orbital_guidance.h"
+#include "lvdc_orbital_nav.h"
 #include "lvdc_orbital_params.h"
 #include "lvdc_orbital_scheduler.h"
 #include "lvdc_orbital_timeline.h"
@@ -103,6 +104,8 @@ static lvdc_orbital_scheduler_state_t g_orbital_sched;
 static lvdc_orbital_timeline_state_t  g_orbital_tl;
 static lvdc_orbital_guidance_state_t  g_orbital_guid;
 static lvdc_sc_control_state_t        g_sc_control;
+static lvdc_orbital_nav_state_t       g_orbital_nav;
+static double                         g_orbital_nav_t4_last_sec;
 static double                         g_orbital_chi_rad[3];
 
 /* Latch state for the GRR and liftoff edges.  Live outside g_lvdc because
@@ -305,6 +308,8 @@ void LVDA_LVDC_init(LVDA_LVDC_t* model) {
     lvdc_orbital_timeline_reset(&g_orbital_tl);
     lvdc_orbital_guidance_reset(&g_orbital_guid);
     lvdc_sc_control_reset(&g_sc_control);
+    lvdc_orbital_nav_reset(&g_orbital_nav);
+    g_orbital_nav_t4_last_sec = 0.0;
     g_orbital_chi_rad[0] = 0.0;
     g_orbital_chi_rad[1] = 0.0;
     g_orbital_chi_rad[2] = 0.0;
@@ -428,8 +433,47 @@ void LVDA_LVDC_compute_outputs(LVDA_LVDC_t* model) {
                 }
             }
 
+            /* --- Orbital navigation (EDD §5.3 + §5.4) ---------------
+             * At T4+BN_5 the scheduler fires nav_8s for the first
+             * time. On that pass we copy the boost nav state (§5.3).
+             * Each subsequent nav_8s pass runs the Scarborough
+             * predict-correct (§5.4.1). Between passes we extrapolate
+             * position for the §5.5 guidance (Eq. 5.4.1).
+             *
+             * Phase D is gravity-only; drag (§5.4.2.2) lands when
+             * the PRA-63 atmosphere arrives. */
+            if (passes.nav_8s) {
+                if (!g_orbital_nav.initialized) {
+                    /* §5.3 — seed from boost nav. V_S = V_m + V_0 +
+                     * V_Sg per Eq. 4.3.5. */
+                    double V_S_seed[3];
+                    lvdc_nav_compute_V_S(&g_lvdc, V_S_seed);
+                    lvdc_orbital_nav_initialize(&g_orbital_nav,
+                                                g_lvdc.nav.X_S,
+                                                V_S_seed,
+                                                g_lvdc.nav.G_S);
+                } else {
+                    lvdc_orbital_nav_integrate_8s(&g_orbital_nav,
+                                                  &g_params);
+                }
+                g_orbital_nav_t4_last_sec = t4_sec_now;
+            }
+            if (g_orbital_nav.initialized) {
+                const double T_SON =
+                    t4_sec_now - g_orbital_nav_t4_last_sec;
+                lvdc_orbital_nav_extrapolate(&g_orbital_nav, T_SON);
+            }
+
+            /* Guidance input: once orbital nav has initialized we
+             * read its extrapolated R_OG. Before that (T4+0 through
+             * the first nav_8s pass) the TRACK_LOCAL_REF path is
+             * inactive so boost nav X_S is harmless as a seed. */
+            const double *X_for_guid = g_orbital_nav.initialized
+                                        ? g_orbital_nav.R_OG
+                                        : g_lvdc.nav.X_S;
+
             lvdc_orbital_guidance_step(&g_orbital_guid,
-                                       g_lvdc.nav.X_S,
+                                       X_for_guid,
                                        g_lvdc.nav.V_Sg,
                                        g_igm.MS4,
                                        row,
