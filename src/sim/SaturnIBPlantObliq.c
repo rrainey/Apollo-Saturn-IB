@@ -20,7 +20,21 @@ struct SaturnIBPlantObliq_tag {
   const char *error;
   saturn_ib_stack_t model;
   int model_inited;
+  unsigned char aps_latched_mask;
 };
+
+static unsigned char read_aps_mask(const saturn_ib_stack_t *m)
+{
+  if (!m || !m->enable_states.S_IVB_Stage_enabled) return 0;
+  unsigned char mask = 0;
+  if (m->signals.S_IVB_Stage_APS_I_Module_Demux_0   != 0.0) mask |= 0x01u;
+  if (m->signals.S_IVB_Stage_APS_I_Module_Demux_1   != 0.0) mask |= 0x02u;
+  if (m->signals.S_IVB_Stage_APS_I_Module_Demux_2   != 0.0) mask |= 0x04u;
+  if (m->signals.S_IVB_Stage_APS_III_Module_Demux_0 != 0.0) mask |= 0x08u;
+  if (m->signals.S_IVB_Stage_APS_III_Module_Demux_1 != 0.0) mask |= 0x10u;
+  if (m->signals.S_IVB_Stage_APS_III_Module_Demux_2 != 0.0) mask |= 0x20u;
+  return mask;
+}
 
 SaturnIBPlantObliq * SaturnIBPlantObliq_create(double dt_sec)
 {
@@ -54,6 +68,7 @@ void SaturnIBPlantObliq_step(
   if (!plant || !in || !out) return;
   saturn_ib_stack_io_step(&plant->model, in, out);
   plant->time_sec = plant->model.time;
+  plant->aps_latched_mask |= read_aps_mask(&plant->model);
 }
 
 int SaturnIBPlantObliq_fill_igm_trace(
@@ -201,5 +216,30 @@ int SaturnIBPlantObliq_fill_lvdc_io_trace(
   }
   out->bLiftoff               = lv->inputs.bLiftoff;
   out->bSIBPropellantSensorDry = lv->inputs.bSIBPropellantSensorDry;
+  return 0;
+}
+
+int SaturnIBPlantObliq_fill_visual_telemetry(
+  SaturnIBPlantObliq *plant,
+  SaturnIBVisualTelemetry *out,
+  int clear_latch
+)
+{
+  if (!plant || !out || !plant->model_inited) return -1;
+
+  const saturn_ib_stack_t *m = &plant->model;
+  const LVDA_LVDC_t *lv = &m->Saturn_Instrument_Unit_IU_LVDA_LVDC_LVDA_LVDC;
+  unsigned char cur = read_aps_mask(m);
+
+  out->aps_mask          = cur;
+  out->aps_latched_mask  = (unsigned char)(plant->aps_latched_mask | cur);
+  out->bUllageMotorStart = lv->outputs.bUllageMotorStart ? 1 : 0;
+  out->bUllageJettison   = m->signals.Ullage_Jettison    ? 1 : 0;
+  out->bLesJettison      = m->signals.LES_Jettison       ? 1 : 0;
+  out->bSIVCutoff        = lv->outputs.bSIVCutoff        ? 1 : 0;
+
+  if (clear_latch) {
+    plant->aps_latched_mask = 0;
+  }
   return 0;
 }

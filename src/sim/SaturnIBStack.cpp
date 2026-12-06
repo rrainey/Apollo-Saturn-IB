@@ -122,6 +122,15 @@ SaturnIBStack::FillLvdcIoTrace(struct LvdcIoTraceSample_tag *out, double t_sec) 
 }
 
 bool
+SaturnIBStack::FillVisualTelemetry(struct SaturnIBVisualTelemetry_tag *out,
+                                   bool clear_latch)
+{
+    if (!out || !m_pPlant) return false;
+    return SaturnIBPlantObliq_fill_visual_telemetry(
+        m_pPlant, out, clear_latch ? 1 : 0) == 0;
+}
+
+bool
 SaturnIBStack::FillIcTrace(struct IcTraceSample_tag *out, double t_sec) const
 {
     (void)t_sec;

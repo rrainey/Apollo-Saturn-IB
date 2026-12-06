@@ -117,6 +117,11 @@ public:
      *  shadow-run test. */
     bool FillLvdcIoTrace(struct LvdcIoTraceSample_tag *out, double t_sec) const;
 
+    /** Fill read-only visual telemetry (6-bit S-IVB APS thruster firing mask,
+     *  ullage start/jettison, LES jettison, and S-IVB cutoff). */
+    bool FillVisualTelemetry(struct SaturnIBVisualTelemetry_tag *out,
+                             bool clear_latch = true);
+
     /** IC (<S5>) trace — stub on Obliq until plant exposes BlockIO equivalents. */
     bool FillIcTrace(struct IcTraceSample_tag *out, double t_sec) const;
 

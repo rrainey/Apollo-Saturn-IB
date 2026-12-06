@@ -52,6 +52,33 @@ int SaturnIBPlantObliq_fill_lvdc_io_trace(
   struct LvdcIoTraceSample_tag *out
 );
 
+/**
+ * Read-only visual telemetry for 3D propulsion & staging rendering:
+ *   - aps_mask: 6-bit instantaneous APS thruster on/off mask (S-IVB enabled):
+ *       bit 0 (0x01): APS Module I (+Z) Thruster P  (radial pitch, force -Z)
+ *       bit 1 (0x02): APS Module I (+Z) Thruster II (roll/yaw, force +Y)
+ *       bit 2 (0x04): APS Module I (+Z) Thruster IV (roll/yaw, force -Y)
+ *       bit 3 (0x08): APS Module III (-Z) Thruster P  (radial pitch, force +Z)
+ *       bit 4 (0x10): APS Module III (-Z) Thruster II (roll/yaw, force +Y)
+ *       bit 5 (0x20): APS Module III (-Z) Thruster IV (roll/yaw, force -Y)
+ *   - aps_latched_mask: OR of aps_mask across all 200 Hz substeps since the
+ *     last call with clear_latch != 0 (catches short DRM pulses between frames).
+ */
+typedef struct SaturnIBVisualTelemetry_tag {
+  unsigned char aps_mask;
+  unsigned char aps_latched_mask;
+  int           bUllageMotorStart;
+  int           bUllageJettison;
+  int           bLesJettison;
+  int           bSIVCutoff;
+} SaturnIBVisualTelemetry;
+
+int SaturnIBPlantObliq_fill_visual_telemetry(
+  SaturnIBPlantObliq *plant,
+  SaturnIBVisualTelemetry *out,
+  int clear_latch
+);
+
 #ifdef __cplusplus
 }
 #endif
