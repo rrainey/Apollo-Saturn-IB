@@ -133,6 +133,34 @@ int main(void) {
                     "legacy fallback still clamps at rate·dt");
     }
 
+    /* A6. Snap helper + +/-180 deg wrap-around (orbital pitch seam).
+     * Start at -179.9 deg, command +179.9 deg (true delta = -0.2 deg).
+     * Over N=10 steps at dt=0.1 s (10 Hz orbital), chi' must move
+     * across -180 deg along the shortest arc and land at +179.9 deg,
+     * NOT slew +359.8 deg the long way around. */
+    {
+        lvdc_minor_loop_reset(&ml);
+        const double init_chi[3] = {0.0, -179.9 * deg2rad, 0.0};
+        lvdc_minor_loop_set_chi_prime(&ml, init_chi);
+        CHECK_CLOSE(ml.chi_prime_rad[1], -179.9 * deg2rad, 1e-15,
+                    "set_chi_prime snaps chi_prime_rad");
+        CHECK_CLOSE(ml.dchi_per_minor_rad[1], 0.0, 1e-15,
+                    "set_chi_prime zeros cached dchi");
+
+        const double chi_cmd[3] = {0.0, 179.9 * deg2rad, 0.0};
+        double chi_pr[3];
+        lvdc_minor_loop_step(&ml, &p, chi_cmd,
+                             /*fresh_mls=*/true, 10, 0.1, chi_pr);
+        CHECK(ml.dchi_per_minor_rad[1] < 0.0,
+              "wrap-around step moves negatively across -180 deg");
+        for (int i = 1; i < 10; i++) {
+            lvdc_minor_loop_step(&ml, &p, chi_cmd,
+                                 /*fresh_mls=*/false, 10, 0.1, chi_pr);
+        }
+        CHECK_CLOSE(chi_pr[1], 179.9 * deg2rad, 1e-12,
+                    "wrap-around lands on +179.9 deg after N=10 minors");
+    }
+
     /* ============================================================
      * Section B: DAC output pipeline (EDD §8.2.3)
      * ========================================================== */

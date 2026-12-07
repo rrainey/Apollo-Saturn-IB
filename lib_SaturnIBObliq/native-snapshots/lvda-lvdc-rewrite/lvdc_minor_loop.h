@@ -53,6 +53,12 @@ typedef struct {
 /* Clear the minor-loop state to zero. */
 void lvdc_minor_loop_reset(lvdc_minor_loop_state_t *s);
 
+/* Snap minor-loop chi' directly to a target angle vector and zero
+ * the cached per-minor increments (EDD §5.5.1 χ-Freeze, §5.5.5 S/C
+ * Control hold, §5.5.5.1 Eq. 5.5.7). */
+void lvdc_minor_loop_set_chi_prime(lvdc_minor_loop_state_t *s,
+                                   const double chi_prime_rad[3]);
+
 /* Advance `chi'` toward `chi_cmd_rad`.
  *
  *   s              minor-loop state (chi' + cached Delta_chi').

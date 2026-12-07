@@ -93,13 +93,10 @@ static lvdc_timebase_state_t    g_timebase;
 static lvdc_hsl_state_t         g_hsl;
 static bool                     g_hsl_cutoff_edge_pending;
 
-/* Orbital-mode state (EDD §5). Phase B runs scheduler + timeline +
- * guidance each tick once TB4 has latched, publishes T4_sec /
- * orbital_mode / MC27 bits to the shim globals, but does NOT yet
- * route the guidance output into the attitude pipeline. Phase C
- * will swap chi_cmd_rad to g_orbital_chi_rad once §5.5.3 Track
- * Local Reference is implemented. */
-static lvdc_orbital_params_t        g_orbital_params;
+/* Orbital-mode state (EDD §5). Active once TB4 latches at S-IVB
+ * cutoff. Scheduler (§5.2), timeline (§5.5), orbital nav (§5.3–5.4),
+ * orbital guidance (§5.5), and S/C Control (§5.5.5) run here. */
+static lvdc_orbital_params_t          g_orbital_params;
 static lvdc_orbital_scheduler_state_t g_orbital_sched;
 static lvdc_orbital_timeline_state_t  g_orbital_tl;
 static lvdc_orbital_guidance_state_t  g_orbital_guid;
@@ -107,6 +104,8 @@ static lvdc_sc_control_state_t        g_sc_control;
 static lvdc_orbital_nav_state_t       g_orbital_nav;
 static double                         g_orbital_nav_t4_last_sec;
 static double                         g_orbital_chi_rad[3];
+static bool                           g_orbital_mls_pending;
+static bool                           g_prev_sc_inertial_after;
 
 /* Latch state for the GRR and liftoff edges.  Live outside g_lvdc because
  * g_lvdc.sensor.liftoff_latched is the "has it ever fired" flag; these
@@ -136,11 +135,13 @@ static unsigned long long bml_ticks_per_BML(double dt) {
     return (n > 0.0) ? (unsigned long long)n : 0ULL;
 }
 
-/* Return the number of fundamental ticks between minor loops. Per
- * EDD §8.1 the boost minor-loop period is 40 ms. */
-static unsigned long long minor_loop_ticks(double dt) {
-    if (dt <= 0.0) return 0ULL;
-    const double n = round(0.04 / dt);
+/* Return the number of fundamental ticks between minor loops.
+ * EDD §8.1: 40 ms (25 Hz) during boost; §5.2 & Part II Table 1-1:
+ * switches to 100 ms (10 Hz) at T4 + BN_5. */
+static unsigned long long minor_loop_ticks_for_period(double dt,
+                                                      double period_sec) {
+    if (dt <= 0.0 || period_sec <= 0.0) return 0ULL;
+    const double n = round(period_sec / dt);
     return (n > 0.0) ? (unsigned long long)n : 0ULL;
 }
 
@@ -165,13 +166,15 @@ static void deg_to_rad_vec(const double in_deg[3], double out_rad[3]) {
  * step); safe to re-run because all state is held in module-local
  * singletons that only update once per tick. */
 static void publish_outputs(LVDA_LVDC_t *model) {
-    /* EDD §4.3.3: R_S_bar_m is the plumbline-frame position. The
-     * published value is updated only on BML ticks inside
-     * lvdc_nav_bml_step, so between BMLs the output stays constant.
-     * Matches the current hand-edited body's Product18 publication
-     * timing, which gates the write by the BML sample-tick modulo. */
+    /* EDD §4.3.3 / §5.4: R_S_bar_m is the plumbline-frame position.
+     * During boost it is updated on BML ticks inside lvdc_nav_bml_step;
+     * once orbital navigation initializes at T4+BN_5 (§5.3) it publishes
+     * the extrapolated orbital position R_OG (Eq. 5.4.1). */
+    const double *R_pub = g_orbital_nav.initialized
+        ? g_orbital_nav.R_OG
+        : g_lvdc.nav.published_R_S_bar_m;
     for (int i = 0; i < 3; i++) {
-        model->outputs.R_S_bar_m[i] = g_lvdc.nav.published_R_S_bar_m[i];
+        model->outputs.R_S_bar_m[i] = R_pub[i];
     }
 
     /* Pass-through of the ST-124M resolver readings. The parent FCC
@@ -253,9 +256,30 @@ static void step_attitude_pipeline(const LVDA_LVDC_t *model,
         chi_cmd_rad[2] = g_orbital_chi_rad[2];
     }
 
+    /* Orbital rate/ladder limits (EDD Part II Table 1-1):
+     *   - From T4+0 onward: MSLIM1 = 0.6 deg/s roll, MSLIM2 = 0.4 deg/s
+     *     pitch and yaw.
+     *   - From T4+BN_5 onward: MSK5 = 0.24 deg/minor (= 2.4 deg/s at
+     *     10 Hz minor loop) on all DAC ladder channels.
+     * Pre-TB4 uses g_params unmodified (bit-identical boost path). */
+    lvdc_params_t p_eff = g_params;
+    if (g_timebase.started[3]) {
+        const double d2r = M_PI / 180.0;
+        p_eff.chi_rate_limit_radps[0] =
+            g_orbital_params.chi_rate_limit_roll_degps * d2r;
+        p_eff.chi_rate_limit_radps[1] =
+            g_orbital_params.chi_rate_limit_py_degps * d2r;
+        p_eff.chi_rate_limit_radps[2] =
+            g_orbital_params.chi_rate_limit_py_degps * d2r;
+        if (g_orbital_sched.orbital_mode_active) {
+            p_eff.psi_rate_limit_radps =
+                g_orbital_params.psi_rate_limit_orb_degps * d2r;
+        }
+    }
+
     /* Minor-loop command update (EDD §8.3.1 Eq. 8.3.1). On the MLS
      * edge recompute Δχ' = (χ − χ') / N; apply Δχ' each minor loop. */
-    lvdc_minor_loop_step(&g_minor_loop, &g_params,
+    lvdc_minor_loop_step(&g_minor_loop, &p_eff,
                          chi_cmd_rad, fresh_mls, minors_per_mls,
                          dt_minor_sec, chi_prime_rad);
 
@@ -265,7 +289,7 @@ static void step_attitude_pipeline(const LVDA_LVDC_t *model,
                               psi_body_rad);
 
     /* Rate limit, saturate, quantize (EDD §8.2.3). */
-    lvdc_dac_step(&g_dac, &g_params, psi_body_rad, dt_minor_sec,
+    lvdc_dac_step(&g_dac, &p_eff, psi_body_rad, dt_minor_sec,
                   psi_dac_rad);
 
 }
@@ -313,6 +337,8 @@ void LVDA_LVDC_init(LVDA_LVDC_t* model) {
     g_orbital_chi_rad[0] = 0.0;
     g_orbital_chi_rad[1] = 0.0;
     g_orbital_chi_rad[2] = 0.0;
+    g_orbital_mls_pending = false;
+    g_prev_sc_inertial_after = false;
 
     /* Open the debug trace if requested. */
     if (g_igm_dbg_fp) { fclose(g_igm_dbg_fp); g_igm_dbg_fp = NULL; }
@@ -394,12 +420,23 @@ void LVDA_LVDC_compute_outputs(LVDA_LVDC_t* model) {
             s_T4_sec = t4_sec_now;
         }
 
+        /* --- BML gate (EDD §4.1, §4.2.4, §4.3.1) -----------------
+         * Nominal 1.6 s cadence. Computed ahead of the orbital block
+         * so orbital guidance can run on BML between T4+0 and T4+BN_5
+         * per EDD §5.5. */
+        const unsigned long long ticks_per_BML =
+            bml_ticks_per_BML(model->dt);
+        const bool at_BML =
+            (ticks_per_BML != 0ULL)
+            && ((model->sample_tick % ticks_per_BML) == 0ULL);
+
         /* --- Orbital mode (EDD §5) ------------------------------
-         * Active once TB4 has latched. Scheduler + timeline + guidance
-         * step here; the step_attitude_pipeline capture hook completes
-         * the §5.5.1 χ-Freeze on the mode-change edge. Phase B stops
-         * short of routing g_orbital_chi_rad into chi_cmd_rad, so
-         * attitude output is unchanged by this block today. */
+         * Active once TB4 has latched at S-IVB cutoff.
+         *   T4+0 .. T4+BN_5 : boost nav continues, orbital guidance
+         *                     substitutes for boost guidance on BML.
+         *   T4+BN_5 .. EOM  : orbital nav initializes (§5.3) and runs
+         *                     at 8 s (§5.4), position extrapolation
+         *                     and orbital guidance run at 1 Hz (§5.2). */
         if (g_timebase.started[3] /* TB4 */) {
             lvdc_orbital_passes_t passes;
             lvdc_orbital_scheduler_step(&g_orbital_sched, t4_sec_now,
@@ -410,26 +447,22 @@ void LVDA_LVDC_compute_outputs(LVDA_LVDC_t* model) {
             lvdc_orbital_timeline_step(&g_orbital_tl, t4_sec_now,
                                        &g_orbital_params, &row);
 
+            double theta_rad[3];
+            deg_to_rad_vec(model->inputs.Theta_deg, theta_rad);
+
             if (g_orbital_tl.mode_changed && row != NULL) {
                 g_orbital_guid.mode = row->mode;
                 if (row->mode == LVDC_ORB_MODE_CHI_FREEZE) {
-                    /* §5.5.1: snapshot the last boost gimbal command.
-                     * Rebuild it from preigm (roll + zero yaw) plus
-                     * the HSL-frozen IGM pitch/yaw in g_chi_igm_rad.
-                     * Post-cutoff these inputs are stable, so the
-                     * captured value equals what step_attitude_pipeline
-                     * is about to emit. */
-                    double chi_last[3];
-                    lvdc_preigm_chi_cmd(&g_params, g_lvdc.tb1.T1_sec,
-                                        chi_last);
-                    if (g_igm_enabled && g_igm_valid) {
-                        chi_last[1] = g_chi_igm_rad[0];
-                        chi_last[2] = g_chi_igm_rad[1];
-                    }
+                    /* EDD §5.5.1 & Part II Table 1-1 (T4+0):
+                     * "Set guidance commands and minor loop guidance
+                     * commands to the gimbal angles on the first pass
+                     * only. Start a χ freeze." */
                     lvdc_orbital_guidance_set_mode(
                             &g_orbital_guid,
                             LVDC_ORB_MODE_CHI_FREEZE,
-                            chi_last);
+                            theta_rad);
+                    lvdc_minor_loop_set_chi_prime(&g_minor_loop,
+                                                  theta_rad);
                 }
             }
 
@@ -437,11 +470,8 @@ void LVDA_LVDC_compute_outputs(LVDA_LVDC_t* model) {
              * At T4+BN_5 the scheduler fires nav_8s for the first
              * time. On that pass we copy the boost nav state (§5.3).
              * Each subsequent nav_8s pass runs the Scarborough
-             * predict-correct (§5.4.1). Between passes we extrapolate
-             * position for the §5.5 guidance (Eq. 5.4.1).
-             *
-             * Phase D is gravity-only; drag (§5.4.2.2) lands when
-             * the PRA-63 atmosphere arrives. */
+             * predict-correct (§5.4.1). Position extrapolation runs
+             * at 1 Hz (passes.guidance_1hz, §5.2 & Eq. 5.4.1). */
             if (passes.nav_8s) {
                 if (!g_orbital_nav.initialized) {
                     /* §5.3 — seed from boost nav. V_S = V_m + V_0 +
@@ -458,41 +488,52 @@ void LVDA_LVDC_compute_outputs(LVDA_LVDC_t* model) {
                 }
                 g_orbital_nav_t4_last_sec = t4_sec_now;
             }
-            if (g_orbital_nav.initialized) {
+
+            const bool run_orb_guid =
+                g_orbital_tl.mode_changed
+                || passes.guidance_1hz
+                || (!g_orbital_sched.orbital_mode_active && at_BML);
+
+            if (g_orbital_nav.initialized && run_orb_guid) {
                 const double T_SON =
                     t4_sec_now - g_orbital_nav_t4_last_sec;
                 lvdc_orbital_nav_extrapolate(&g_orbital_nav, T_SON);
+
+                /* Mirror live orbital nav state to --igm-trace shims
+                 * now that boost nav has handed off (§5.3). */
+                extern double s_XS[3], s_VS[3], s_V_S_mag_mps;
+                for (int i = 0; i < 3; i++) {
+                    s_XS[i] = g_orbital_nav.R_OG[i];
+                    s_VS[i] = g_orbital_nav.V[i];
+                }
+                s_V_S_mag_mps = g_orbital_nav.V_mag;
             }
 
-            /* Guidance input: once orbital nav has initialized we
-             * read its extrapolated R_OG. Before that (T4+0 through
-             * the first nav_8s pass) the TRACK_LOCAL_REF path is
-             * inactive so boost nav X_S is harmless as a seed. */
             const double *X_for_guid = g_orbital_nav.initialized
                                         ? g_orbital_nav.R_OG
                                         : g_lvdc.nav.X_S;
 
-            lvdc_orbital_guidance_step(&g_orbital_guid,
-                                       X_for_guid,
-                                       g_lvdc.nav.V_Sg,
-                                       g_igm.MS4,
-                                       row,
-                                       g_orbital_chi_rad);
+            if (run_orb_guid) {
+                lvdc_orbital_guidance_step(&g_orbital_guid,
+                                           X_for_guid,
+                                           g_orbital_nav.initialized
+                                               ? g_orbital_nav.V
+                                               : g_lvdc.nav.V_Sg,
+                                           g_igm.MS4,
+                                           row,
+                                           NULL);
+                g_orbital_mls_pending = true;
+            }
 
-            /* S/C Control (§5.5.5, §5.5.5.1, §5.5.5.2). DI9 comes
-             * from the shim. On the rising edge the state machine
-             * snapshots the current orbital gimbal command; on the
-             * falling edge it picks either inertial hold (§5.5.5.1)
-             * or TLR-after-SC (§5.5.5.2) based on the nominal row.
-             * Whenever an override is active it supersedes the
-             * orbital guidance output. */
+            /* S/C Control (§5.5.5, §5.5.5.1, §5.5.5.2). Arbitrate
+             * against the nominal orbital guidance output held in
+             * g_orbital_guid.chi_rad so overrides never feed back
+             * into nominal state. */
             extern int s_bDI9_sc_control;
-            double theta_rad[3];
-            deg_to_rad_vec(model->inputs.Theta_deg, theta_rad);
             lvdc_sc_control_outputs_t sc_out;
             lvdc_sc_control_step(&g_sc_control,
                                  s_bDI9_sc_control != 0,
-                                 g_orbital_chi_rad,
+                                 g_orbital_guid.chi_rad,
                                  theta_rad,
                                  X_for_guid,
                                  g_igm.MS4,
@@ -503,7 +544,18 @@ void LVDA_LVDC_compute_outputs(LVDA_LVDC_t* model) {
                 g_orbital_chi_rad[0] = sc_out.chi_out_rad[0];
                 g_orbital_chi_rad[1] = sc_out.chi_out_rad[1];
                 g_orbital_chi_rad[2] = sc_out.chi_out_rad[2];
+                if (sc_out.mc27_bit17_inertial_after_sc
+                        && !g_prev_sc_inertial_after) {
+                    /* §5.5.5.1 Eq. 5.5.7: set minor-loop χ' = θ'. */
+                    lvdc_minor_loop_set_chi_prime(&g_minor_loop,
+                                                  sc_out.chi_out_rad);
+                }
+            } else {
+                g_orbital_chi_rad[0] = g_orbital_guid.chi_rad[0];
+                g_orbital_chi_rad[1] = g_orbital_guid.chi_rad[1];
+                g_orbital_chi_rad[2] = g_orbital_guid.chi_rad[2];
             }
+            g_prev_sc_inertial_after = sc_out.mc27_bit17_inertial_after_sc;
 
             /* Publish §5 state bits. */
             extern int s_orbital_mode;
@@ -535,8 +587,6 @@ void LVDA_LVDC_compute_outputs(LVDA_LVDC_t* model) {
                 sc_out.mc27_bit16_tlr_after_sc ? 1 : 0;
             s_MC27_bit17_inertial_hold_after_sc =
                 sc_out.mc27_bit17_inertial_after_sc ? 1 : 0;
-
-            (void)passes; /* Pass flags consumed by Phase C+. */
         }
 
         /* Update T1_sec (time since liftoff). Stays at zero until the
@@ -550,16 +600,10 @@ void LVDA_LVDC_compute_outputs(LVDA_LVDC_t* model) {
             g_lvdc.tb1.T1_sec = 0.0;
         }
 
-        /* --- BML gate (EDD §4.1, §4.2.4, §4.3.1) -----------------
-         * Nominal 1.6 s cadence. The sample-tick modulo is the
-         * same gate shape the current snapshot uses at L1395. */
-        const unsigned long long ticks_per_BML =
-            bml_ticks_per_BML(model->dt);
-        const bool at_BML =
-            (ticks_per_BML != 0ULL)
-            && ((model->sample_tick % ticks_per_BML) == 0ULL);
-
-        if (at_BML && g_lvdc.sensor.liftoff_latched) {
+        /* Boost navigation runs on BML until T4+BN_5 handoff to
+         * orbital navigation (EDD §5.1, §5.3). */
+        if (at_BML && g_lvdc.sensor.liftoff_latched
+                && !g_orbital_nav.initialized) {
             lvdc_nav_bml_step(&g_lvdc,
                               &g_params,
                               model->inputs.V_m_bar_mps,
@@ -763,41 +807,45 @@ void LVDA_LVDC_compute_outputs(LVDA_LVDC_t* model) {
         }
 
         /* --- Attitude command pipeline --------------------------
-         * Runs once per minor loop (40 ms per EDD §8.1 during
-         * boost). Between minor loops the DAC output is latched. */
+         * Runs once per minor loop: 40 ms (25 Hz) during boost and
+         * T4+0..T4+BN_5 (EDD §8.1), switching to 100 ms (10 Hz) at
+         * T4+BN_5 (EDD §5.2 & Part II Table 1-1). Between minor
+         * loops the DAC output is latched. */
+        const double minor_period_sec = g_orbital_sched.orbital_mode_active
+            ? g_orbital_params.minor_loop_period_orb_sec
+            : 0.04;
         const unsigned long long minor_ticks =
-            minor_loop_ticks(model->dt);
+            minor_loop_ticks_for_period(model->dt, minor_period_sec);
         const bool at_minor =
             (minor_ticks != 0ULL)
             && ((model->sample_tick % minor_ticks) == 0ULL);
         if (at_minor) {
             const double dt_minor = (double)minor_ticks * model->dt;
-            /* N (EDD §8.3.1) depends on how often χ is refreshed:
-             *   - IGM: χ is computed once per BML; MS25DT = 40 minors
-             *     per MLS cycle. The /N interpolation spreads the new
-             *     χ across the following 40 minor loops, removing the
-             *     1.6 s BML-locked oscillation (see merge commit
-             *     7ad47cf).
-             *   - Pre-IGM time-tilt: χ_y is a cubic polynomial that
-             *     can be re-evaluated every minor loop, so χ already
-             *     evolves smoothly at 40 ms cadence. EDD §4.4.1.2
-             *     requires χ' to lie within ±0.1° of the polynomial,
-             *     which the /40 form violates (steady-state lag at
-             *     0.65°/s pitch rate ≈ 1°). Use N=1 in pre-IGM so
-             *     each minor loop applies the full Δχ' = χ − χ'_prev
-             *     and χ' tracks the polynomial within one minor.
-             *     Magnitude clamp (1 deg/s) still protects large
-             *     transients. */
-            const int minors_per_mls_boost = (minor_ticks != 0ULL)
-                ? (int)(ticks_per_BML / minor_ticks)
-                : 0;
-            const bool igm_active = (g_igm_enabled && g_igm_valid);
-            const int  minors_per_mls =
-                igm_active ? minors_per_mls_boost : 1;
-            /* In pre-IGM the "MLS" effectively fires every minor
-             * loop (the polynomial is cheap and re-evaluates at
-             * minor cadence); in IGM it fires at BML. */
-            const bool fresh_mls = igm_active ? at_BML : true;
+            /* N (EDD §8.3.1) depends on flight phase:
+             *   - Orbital mode (T4 >= BN_5): 1 Hz guidance / 10 Hz
+             *     minor loop -> N = 10 (MS25DT), fresh_mls latched
+             *     from passes.guidance_1hz / mode_changed.
+             *   - IGM & T4+0..BN_5: 1.6 s BML / 25 Hz minor loop ->
+             *     N = 40 (MS25DT), fresh_mls on BML (or mode_changed).
+             *   - Pre-IGM time-tilt: polynomial re-evaluated every
+             *     minor loop -> N = 1, fresh_mls = true. */
+            int  minors_per_mls;
+            bool fresh_mls;
+            if (g_orbital_sched.orbital_mode_active) {
+                minors_per_mls = g_orbital_params.minors_per_mls_orb;
+                fresh_mls      = g_orbital_mls_pending;
+                g_orbital_mls_pending = false;
+            } else {
+                const int minors_per_mls_boost = (minor_ticks != 0ULL)
+                    ? (int)(ticks_per_BML / minor_ticks)
+                    : 0;
+                const bool igm_active = (g_igm_enabled && g_igm_valid);
+                minors_per_mls = igm_active ? minors_per_mls_boost : 1;
+                fresh_mls = igm_active
+                    ? (at_BML || g_orbital_mls_pending)
+                    : true;
+                g_orbital_mls_pending = false;
+            }
             step_attitude_pipeline(model, dt_minor,
                                    fresh_mls, minors_per_mls);
 

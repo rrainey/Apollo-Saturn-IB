@@ -96,9 +96,11 @@ The guidance loop runs on the Equation Defining Document cadences: the Boost Maj
 
 The EDD §5 "Orbital Navigation and Guidance" implementation covers the first ~7 minutes after S-IVB cutoff (the tm-x-62831 scenario runs to sim_t 1330 s = T4 + 415 s):
 
-- **§5.5.1 χ-Freeze** from T4+0 holds the cutoff attitude inertially. The routing is proven bit-identical to the pre-§5 frozen preigm+IGM output through sim_t 934 s (= T4+19 s).
-- **§5.5.3 Track Local Reference** fires at T4+20 s per TMX Table 2A. Implements Eqs. 5.5.2–5.5.6 + 4.4.85–87. chi_Z clamped to ±45° per §4.4.2.2.
-- **§5.4 Scarborough predict-correct** navigation at 8-s cycles from T4+BN_5 (= T4+15 s, cited from EDD Part II Table 1-1 at II-1-19). Gravity uses the full S34/P34 zonal harmonics (§5.4.2.1). Position extrapolation per Eq. 5.4.1 at the guidance rate. Drag (§5.4.2.2 PRA-63 atmosphere) is deferred.
+- **§5.5.1 χ-Freeze** from T4+0 captures the ST-124M gimbal angles into both χ and minor-loop χ' (EDD §5.5.1, Part II Table 1-1) to hold the cutoff attitude inertially. Boost-phase output stays bit-identical through SECO (sim_t 914 s).
+- **§5.5.3 Track Local Reference** fires at T4+20 s per TMX Table 2A and EDD Part II Table 1-2/1-3 (`RA_M2 = 0.0°` for Position I down, `SP_M2 = 0`, `CP_M2 = 1`, `SY_M2 = 0`, `CY_M2 = 1`). Implements Eqs. 5.5.2–5.5.6 + 4.4.85–87, with `chi_Z` clamped to ±45° (§4.4.2.2) and ±180° wrap-around in the minor loop and gimbal-to-body transform.
+- **§5.2 / Part II Table 1-1 rates and limits:** `MSLIM1` (0.6°/s roll) and `MSLIM2` (0.4°/s pitch/yaw) activate at T4+0; at T4+BN_5 (= 15 s) the minor loop drops from 25 Hz to 10 Hz, orbital guidance and MLS run at 1 Hz (`N = 10`), and DAC ladder rate limit switches to `MSK5` (0.24°/minor = 2.4°/s).
+- **§5.4 Scarborough predict-correct** navigation at 8-s cycles from T4+BN_5 (= T4+15 s, cited from EDD Part II Table 1-1 at II-1-19). Gravity uses the full S34/P34 zonal harmonics (§5.4.2.1). Position extrapolation runs at 1 Hz per Eq. 5.4.1 and drives `R_S_bar_m` after handoff. Drag (§5.4.2.2 PRA-63 atmosphere) is deferred.
+- See [`docs/LVDC_ORBITAL_MODE_AUDIT.md`](docs/LVDC_ORBITAL_MODE_AUDIT.md) for the EDD §5 orbital-mode audit and verification table.
 - **§5.5.5 Spacecraft Control** (DI9) is wired end-to-end: `BatchConfig::DI9_window_start_sec/_end_sec` → `ExternalInputs_saturn_ib_stack::bDI9_SCControlOfSaturn` → LVDC. Rising edge snapshots and holds (MC27 bit 12); falling edge selects §5.5.5.1 Inertial Hold After S/C Control (bit 17) or §5.5.5.2 Track Local Reference After S/C Control (bit 16) based on the nominal timeline row. §5.5.5.2 reconstructs α_LH from the released θ via Eqs. 5.5.8–5.5.12.
 
 Fidelity probe against TM-X-62831 Table 8 "Orbital Flight Listing" first row (post-cutoff checkpoint at flight time 624.63 s, ~10 s after SECO, sim_t 924.63):

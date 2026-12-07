@@ -25,8 +25,13 @@ static int g_fail = 0;
 int main(void) {
     const lvdc_orbital_params_t params = lvdc_orbital_params_as205();
 
-    /* Preset layout. */
+    /* Preset layout (EDD Part II Table 1-1, 1-2, 1-3). */
     CHECK(params.BN_5_sec == 15.0, "BN_5 = 15.0 sec");
+    CHECK(params.chi_rate_limit_roll_degps == 0.6, "MSLIM1 = 0.6 deg/s");
+    CHECK(params.chi_rate_limit_py_degps == 0.4, "MSLIM2 = 0.4 deg/s");
+    CHECK(params.minor_loop_period_orb_sec == 0.1, "10 Hz orbital minor loop");
+    CHECK(params.minors_per_mls_orb == 10, "MS25DT = 10 minors/MLS");
+    CHECK(params.psi_rate_limit_orb_degps == 2.4, "MSK5 = 2.4 deg/s");
     CHECK(params.timeline[0].active, "row 0 active");
     CHECK(params.timeline[0].t_rel_sec == 0.0, "row 0 at T4+0");
     CHECK(params.timeline[0].mode == LVDC_ORB_MODE_CHI_FREEZE,
@@ -35,6 +40,12 @@ int main(void) {
     CHECK(params.timeline[1].t_rel_sec == 20.0, "row 1 at T4+20");
     CHECK(params.timeline[1].mode == LVDC_ORB_MODE_TRACK_LOCAL_REF,
           "row 1 mode = TRACK_LOCAL_REF");
+    CHECK(params.timeline[1].chi_X_deg == 0.0,
+          "row 1 RA_M2 = 0.0 deg (Position I down)");
+    CHECK(params.timeline[1].chi_Y_deg == 0.0,
+          "row 1 alpha_IP = 0.0 deg (posigrade LH)");
+    CHECK(params.timeline[1].chi_Z_deg == 0.0,
+          "row 1 chi_z4 = 0.0 deg (in-plane)");
     CHECK(!params.timeline[2].active, "row 2 unused on AS-205");
 
     /* Walker. */

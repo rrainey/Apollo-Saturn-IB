@@ -42,11 +42,25 @@ typedef struct {
 typedef struct {
     /* T4 + BN_5: boost-to-orbital mode switch (EDD §5.1, §5.3).
      * Boost nav continues from T4+0 through T4+BN_5 to capture the
-     * S-IVB thrust tail-off. Orbital initialization fires at BN_5.
-     *
-     * Phase A value is a placeholder. Phase B cites it from EDD
-     * Part II §14 presettings or Rev-A §5.3 text. */
+     * S-IVB thrust tail-off. Orbital initialization fires at BN_5
+     * (15.0 s per EDD Part II Table 1-1). */
     double BN_5_sec;
+
+    /* Orbital attitude command rate limits (EDD Part II Table 1-1
+     * at T4+0 and T4+BN_5):
+     *   MSLIM1 = 0.6 deg/s roll
+     *   MSLIM2 = 0.4 deg/s pitch and yaw */
+    double chi_rate_limit_roll_degps;
+    double chi_rate_limit_py_degps;
+
+    /* Orbital minor-loop and DAC ladder timing/limits (EDD §5.2,
+     * Part II Table 1-1 at T4+BN_5):
+     *   minor loop drops from 25 Hz (40 ms) to 10 Hz (100 ms)
+     *   MS25DT = 10 minor loops per 1 Hz MLS cycle
+     *   MSK5   = 0.24 deg/minor (= 2.4 deg/s at 10 Hz) */
+    double minor_loop_period_orb_sec;
+    int    minors_per_mls_orb;
+    double psi_rate_limit_orb_degps;
 
     /* Preprogrammed attitude timeline (EDD §5.5 + Part II). */
     lvdc_orbital_timeline_row_t timeline[LVDC_ORBITAL_TIMELINE_ROWS];

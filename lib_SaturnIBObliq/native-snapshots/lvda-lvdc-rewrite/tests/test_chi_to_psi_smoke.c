@@ -148,6 +148,19 @@ int main(void) {
     CHECK_CLOSE(psi[0], expect_roll, 1e-15,
                 "pitch-to-roll coupling via A_3 = sin(theta_za)");
 
+    /* Seam wrap-around: theta_y = -179.5 deg, chi_y = +179.5 deg ->
+     * true error dY = +1.0 deg (NOT -359.0 deg). */
+    {
+        const double chi_w[3]   = { 0.0,  179.5 * deg2rad, 0.0 };
+        const double theta_w[3] = { 0.0, -179.5 * deg2rad, 0.0 };
+        double psi_w[3];
+        lvdc_chi_to_psi_transform(chi_w, theta_w, psi_w);
+        CHECK_CLOSE(psi_w[0], 0.0, 1e-12, "wrap-around roll error = 0");
+        CHECK_CLOSE(psi_w[1], 1.0 * deg2rad, 1e-12,
+                    "wrap-around pitch error = +1 deg across +/-180 seam");
+        CHECK_CLOSE(psi_w[2], 0.0, 1e-12, "wrap-around yaw error = 0");
+    }
+
     if (g_fail_count == 0) {
         printf("test_chi_to_psi_smoke: ALL CHECKS PASSED\n");
         return 0;
