@@ -35,19 +35,19 @@ The simulation is validated against the pre-flight operational trajectory in NAS
 
 ### Dominant-signal fidelity: PASCs 13 state vector at S-IVB cutoff
 
-The sharpest fidelity check against TM-X-62831 is the Table 4 PASCs 13 position/velocity columns, which pin direction as well as magnitude. Table 4 is defined at "S-IVB Stage End Conditions of Flight" — post-tailoff. The sim's HSL fires cutoff at flight time 615.20 s (0.57 s after TMX's 614.63 s GCS reference); the LVDC's own \|V_S\| then rises through tailoff and peaks at the next BML past engine-shutoff. The sample below is taken at that post-tailoff BML (sim time 916.80 s, flight time 616.80 s, 2.17 s past the TMX reference instant). Most of the X_S / Z_S residuals are pure dead-reckoning at ~7.4 km/s over that interval.
+The sharpest fidelity check against TM-X-62831 is the Table 4 PASCs 13 position/velocity columns, which pin direction as well as magnitude. Table 4 is defined at "S-IVB Stage End Conditions of Flight" — post-tailoff. The sim's HSL fires cutoff in the BML window starting at flight time 615.20 s (0.57 s after TMX's 614.63 s GCS reference); the LVDC's own \|V_S\| then rises through tailoff. The sample below is taken at the post-tailoff BML (sim time 916.80 s, flight time 616.80 s, 2.17 s past the TMX reference instant). Most of the X_S / Z_S residuals are pure along-track timing (~1.0 s behind TMX downrange at ~7.4 km/s).
 
 | Component (PASCs 13) | TM-X-62831 Table 4 | Simulation | Residual |
 |---|---:|---:|---:|
-| X_S | 6,258,278 m | 6,259,586 m | +1,308 m |
-| Y_S | 144,698 m | 144,464 m | −234 m |
-| Z_S | 2,092,098 m | 2,088,322 m | −3,776 m |
-| DX | −2,472.80 m/s | −2,467.70 m/s | +5.10 m/s |
-| DY | 412.48 m/s | 412.15 m/s | −0.33 m/s |
-| DZ | 7,365.73 m/s | 7,365.94 m/s | +0.21 m/s |
-| \|V\| | 7,780.67 m/s | 7,779.23 m/s | −1.44 m/s |
+| X_S | 6,258,278 m | 6,260,754 m | +2,476 m |
+| Y_S | 144,698 m | 144,273 m | −425 m |
+| Z_S | 2,092,098 m | 2,084,857 m | −7,241 m |
+| DX | −2,472.80 m/s | −2,463.77 m/s | +9.03 m/s |
+| DY | 412.48 m/s | 412.30 m/s | −0.18 m/s |
+| DZ | 7,365.73 m/s | 7,367.89 m/s | +2.16 m/s |
+| \|V\| | 7,780.67 m/s | 7,779.85 m/s | −0.82 m/s |
 
-The LVDC's own \|V_S\| magnitude is within 1.44 m/s of TMX. The plant \|V_e\| residual (below) closed from −5.53 m/s to −0.36 m/s across two landed changes: (1) the GRR anchor move from T−17 s to T−5 s per TMX (commit c3e3ac8); (2) the LVDC GRR latch migrated from the `bLiftoff` rising edge to the `bGRR` discrete at T−5 s, with trap-integration startup fixes so the 5 s pad-hold's V_m (+1g) and V_Sg (−1g) integrals cancel cleanly.
+The LVDC's own \|V_S\| magnitude is within 0.82 m/s of TMX (and within 0.42 m/s of plant \|V_e\|). The plant \|V_e\| residual (below) closed from −5.53 m/s to −0.40 m/s across the GRR anchor move from T−17 s to T−5 s (`c3e3ac8`), the LVDC `bGRR` latch + trap-integration startup fixes, and the subsequent liftoff `q_ECI_0` (`83830e2`) and plant J2 gravity vector (`3746e5f`) fixes.
 
 ### Scalar cutoff summary
 
@@ -55,24 +55,24 @@ The scalar cutoff magnitude row is useful at a glance but does not detect frame 
 
 | Metric at S-IVB cutoff | TM-X-62831 target | Simulation | Residual |
 |---|---|---|---|
-| Space-fixed velocity (plant \|V_e\| at sim_t=916.80) | 7780.67 m/s | 7780.31 m/s | −0.36 m/s |
-| Altitude (Fischer geocentric-radial) | 227.94 km | 228.48 km | +0.54 km |
+| Space-fixed velocity (plant \|V_e\| at sim_t=916.80) | 7780.67 m/s | 7780.27 m/s | −0.40 m/s |
+| Altitude (Fischer geocentric-radial) | 227.94 km | 227.78 km | −0.16 km |
 | HSL cutoff fire (sim time; flight time) | n/a | 915.20 s / 615.20 s | — |
 
-For context, the operational Saturn IB program expected a nominal ±3σ cutoff velocity dispersion on the order of a few m/s. The −0.36 m/s plant \|V_e\| residual sits comfortably inside that envelope. This closed from −5.53 m/s across two landed changes: (1) the GRR anchor move from T−17 s to T−5 s per TMX (`GRR_offset_sec = −5.0`, 2026-11-23); (2) the LVDC GRR latch migrated to the `bGRR` discrete with trap-startup fixes (`t_latch_sec`, seeded G_S_prev). The LVDC \|V_S\| and plant \|V_e\| now agree to within 1.1 m/s at the post-tailoff BML; the previously-tracked ~5 m/s plant-vs-LVDC magnitude gap (memory `project_lvdc_plant_integration_drift.md`) was coupled to the frame anchor and effectively collapsed. The HSL side was re-audited against EDD §4.4.2.4 on 2026-11-19 — see the "HSL EDD-fidelity fixes" note under *Mid-flight fit* below.
+For context, the operational Saturn IB program expected a nominal ±3σ cutoff velocity dispersion on the order of a few m/s. The −0.40 m/s plant \|V_e\| residual and −0.16 km cutoff altitude residual sit comfortably inside that envelope. This closed from −5.53 m/s across the GRR anchor move (`GRR_offset_sec = −5.0`, 2026-11-23), the LVDC `bGRR` latch with trap-startup fixes (`t_latch_sec`, seeded `G_S_prev`), and the 2026-12-23 liftoff `q_ECI_0` and plant J2 gravity vector fixes (`83830e2`, `3746e5f`). The LVDC \|V_S\| and plant \|V_e\| now agree to within 0.42 m/s at the post-tailoff BML (`sim_t = 916.80 s`); the previously-tracked plant-vs-LVDC magnitude gap (memory `project_lvdc_plant_integration_drift.md`) is resolved. The HSL side was re-audited against EDD §4.4.2.4 on 2026-11-19 — see the "HSL EDD-fidelity fixes" note under *Mid-flight fit* below.
 
 ### Mid-flight fit
 
-The cutoff residuals are closed-loop (driven to V_T by the Iterative Guidance Mode) and insensitive to mid-flight trajectory errors. Measured velocity residuals vs TM-X-62831 Table 5 at key events (plant \|V_e\|, interpolated to the TM event flight time where needed):
+The cutoff residuals are closed-loop (driven to V_T by the Iterative Guidance Mode) and insensitive to mid-flight trajectory errors. Measured velocity residuals vs TM-X-62831 Table 5 at key events (plant \|V_e\| evaluated at the exact TM event flight time):
 
 | Event | Flight time | TM \|V\| | Sim \|V\| | Residual | Alt residual |
 |---|---|---|---|---|---|
-| Max Q | 75.0 s | 742.13 m/s | 746.21 m/s | +4.08 m/s | +0.78 km |
-| IECO | 140.11 s | 2267.77 m/s | 2256.85 m/s | −10.92 m/s | +0.56 km |
-| OECO | 143.11 s | 2325.01 m/s | 2326.22 m/s | +1.21 m/s | +0.55 km |
-| IGM initiation | 168.25 s | 2377.53 m/s | 2374.68 m/s | −2.85 m/s | +0.53 km |
+| Max Q | 75.0 s | 742.13 m/s | 743.64 m/s | +1.51 m/s | +0.30 km |
+| IECO | 140.11 s | 2267.77 m/s | 2254.55 m/s | −13.22 m/s | −0.48 km |
+| OECO | 143.11 s | 2325.01 m/s | 2321.71 m/s | −3.30 m/s | −0.52 km |
+| IGM initiation | 168.25 s | 2377.53 m/s | 2369.90 m/s | −7.63 m/s | −0.76 km |
 
-Altitude columns (sim and TMX) use Fischer geocentric-radial altitude. TMX Table 5 provides IECO/OECO/Max Q rows directly (ALT column, metres); the IGM initiation row is linearly interpolated between TMX Table 7 rows 163.11 s and 170.00 s because 168.25 s is not an explicit row. Altitude residuals sit at ~+0.6 km through S-IB — the remaining bias is the H-1 thrust/altitude coupling described in `memory/project_sib_altitude_bias.md`. The pitch command polynomial itself matches TMX Appendix B Table 2B within 0.005° at every 2 s sample.
+Altitude columns (sim and TMX) use Fischer geocentric-radial altitude. TMX Table 5/7 provides IECO/OECO/Max Q rows directly (ALT column, metres); the IGM initiation row is linearly interpolated between TMX Table 7 rows 163.11 s and 170.00 s because 168.25 s is not an explicit row. After removing the spurious liftoff quaternion jump (`83830e2`) and fixing the plant J2 gravity vector (`3746e5f`), mid-flight altitude residuals cross from +0.30 km at Max Q to ~−0.5 km at IECO/OECO (see `memory/project_sib_altitude_bias.md` for the H-1 thrust/altitude coupling). The pitch command polynomial itself matches TMX Appendix B Table 2B within 0.005° at every 2 s sample.
 
 The current mid-flight shape reflects:
 
@@ -82,11 +82,13 @@ The current mid-flight shape reflects:
 - `(M/F)_S` FIR filter history and `Rate_Limiter_0_005` state are seeded to the current raw 1/|a| sample on IGM enable rising edge. EDD §4.2.11 is a pure FIR with no slew cap; the modeled rate limiter is an obliq-2 model artifact whose cold-start lag (~5 BMLs to catch up from the S-IB→S-IVB staging coast step) was producing an 8° Chi-Y pitch-up transient on the first IGM BMLs. Seeding on IGM enable removes that transient.
 - **HSL EDD-fidelity fixes (2026-11-19).** Two EDD §4.4.2.4 transcription corrections in `lvdc_hsl.c`: (1) Eq. 4.4.91 computes A'' as `[(V−V')·ΔT' − (V'−V'')·ΔT] / [ΔT·ΔT'·(ΔT+ΔT')]` — both OCR renderings of the EDD typeset form garble the denominator; derive from Eq. 4.4.92 (`A' = A''·ΔT + (V−V')/ΔT`), which both OCRs agree on. (2) Fire logic now honors ¶520 ("fire when real_clock ≥ T_CO" → T_3i_hsl ≤ 0 in minor loop) and ¶528 (BML's refined T_3i < 20 ms fires immediately), replacing the previous "fire at T_3i < 60 ms" shortcut.
 - **Minor-loop phase-dependent /N interpolation (2026-11-20).** `lvdc_minor_loop.c` applies the EDD §8.3.1 authoritative form Δχ' = (χ − χ') / N. The caller passes N = 40 (EDD §15 MS25DT) with fresh_mls = at_BML during IGM, where χ only refreshes at MLS cadence — this removes the 1.6 s BML-locked Psi_pitch_deg oscillation (post-fix pp = ±1 D/A LSB). During pre-IGM time tilt the caller passes N = 1 with fresh_mls = true every minor loop, because the χ_y polynomial re-evaluates each minor and EDD §4.4.1.2 requires χ' to stay within ±0.1° of the polynomial (the /40 lag would violate that spec by ~10× at AS-205 pitch rates). The magnitude clamp (1 deg/s per axis) remains in both phases. Both rewrite and the legacy hand-edited MDL previously used a rate-saturation shortcut; the MDL side is unchanged.
-- **Plant J2 gravity term fix (2026-11-20).** The `Earth_Gravity_Model` subsystem in `model/saturn_ib_stack.json` (replicated across `On_Pad`, `S_IB_Stage`, `S_IVB_Stage`) passed `z/r = sin(lat_geocentric)` into a `trig/asin` block, yielding `5·lat_radians` in the oblate factor instead of the physically correct `5·sin²(lat)`. Replaced each `trig/asin` block with a `square` block and regenerated via `OBLIQ_ROOT=~/src/obliq-2 lib_SaturnIBObliq/scripts/regen-fullstack.sh`. Effect: mid-S-IB altitude bias dropped from ~+0.85 km to ~+0.57 km, SECO altitude residual +6.41 km → +2.36 km, cutoff \|V_e\| residual −7.71 → −5.53 m/s. The second residual bug — `Bias2` collapsing the J2 vector correction to a scalar via `Product3[0] + 1` instead of a vector add — is tracked separately in `memory/project_plant_gravity_model.md` and is not addressed here.
+- **Plant J2 gravity term fix (2026-11-20).** The `Earth_Gravity_Model` subsystem in `model/saturn_ib_stack.json` (replicated across `On_Pad`, `S_IB_Stage`, `S_IVB_Stage`) passed `z/r = sin(lat_geocentric)` into a `trig/asin` block, yielding `5·lat_radians` in the oblate factor instead of the physically correct `5·sin²(lat)`. Replaced each `trig/asin` block with a `square` block and regenerated via `OBLIQ_ROOT=~/src/obliq-2 lib_SaturnIBObliq/scripts/regen-fullstack.sh`. Effect: mid-S-IB altitude bias dropped from ~+0.85 km to ~+0.57 km, SECO altitude residual +6.41 km → +2.36 km, cutoff \|V_e\| residual −7.71 → −5.53 m/s.
+- **Liftoff `S_IB_Stage.q_ECI_0` continuity fix (2026-12-23, commit `83830e2`).** Rewired `S_IB_Stage`'s initial attitude quaternion from sim-epoch `Initial_Conditions.q_ECI_0` to live `On_Pad.q_ECI`, removing the 1.25° (300 s of Earth rotation) attitude discontinuity at liftoff that had injected a spurious +7.86 m/s vertical velocity kick when Stage 1 activated.
+- **Plant J2 gravity Mux & vector `Bias2` fix (2026-12-23, commit `3746e5f`).** Resolved the two remaining bugs in all three `Earth_Gravity_Model` subsystems (`On_Pad`, `S_IB_Stage`, `S_IVB_Stage`): corrected the `Mux` axis order from `[5z²/r²−3, 5z²/r²−1, 5z²/r²−1]` to `[5z²/r²−1, 5z²/r²−1, 5z²/r²−3]` (putting the `−3` oblate term on ECI Z rather than X) and replaced the scalar `Bias2` (which collapsed `Product3[3]` to its first element) with a 3-vector `+ [1, 1, 1]` sum. Effect: LVDC-vs-plant cutoff velocity agreement tightened from 1.1 m/s to 0.42 m/s, cutoff Fischer altitude residual dropped from +0.54 km to −0.16 km, and Table 8 orbital altitude residual dropped from +503 m to −169 m.
 
 The guidance loop runs on the Equation Defining Document cadences: the Boost Major Loop (BML) at 1.6 s and the HSL minor loop at 40 ms. The HSL cutoff decision uses the Eq. 4.4.91-94 velocity polynomial with a 3-sample V-history refreshed on BML boundaries; the ΔV_b = 7.2381 m/s and V_T = 7780.67 m/s presettings come from EDD Part II Table 1-3.
 
-**Altitude convention.** The altitude rows above use Fischer-1960 geocentric-radial altitude (from the `s2_h_fischer_m` CSV column), matching TM-X-62831's own altitude definition. Native `OUT11[2]`, `OUT12[2]`, `OUT22[2]` continue to carry WGS-84 geodetic altitude for the GUI and other consumers. Fischer and WGS-84 differ by ~30 m on orbit; the +6 km altitude residual above is overwhelmingly real trajectory error, not ellipsoid-model choice. See [`docs/ALTITUDE_CONVENTIONS.md`](docs/ALTITUDE_CONVENTIONS.md).
+**Altitude convention.** The altitude rows above use Fischer-1960 geocentric-radial altitude (from the `s2_h_fischer_m` CSV column), matching TM-X-62831's own altitude definition. Native `OUT11[2]`, `OUT12[2]`, `OUT22[2]` continue to carry WGS-84 geodetic altitude for the GUI and other consumers. Fischer and WGS-84 differ by ~30 m on orbit, so matching TM-X-62831's ellipsoid matters at the current −0.16 km cutoff residual level. See [`docs/ALTITUDE_CONVENTIONS.md`](docs/ALTITUDE_CONVENTIONS.md).
 
 **Frame-anchor history.** Prior to the Issue #4 resolution the plant's `MES_Transform` was anchored at the scenario sim-epoch (= liftoff − `T_L_prime_sec`) rather than at nominal GRR. That produced a 1.25° orthogonal rotation (ω_E · T_L' at R≈6,600 km → ≈115 km) in the PASCs 13 state vector, which went undetected by the scalar `|V|` cutoff summary because rotating a velocity vector preserves its magnitude. The initial Issue #4 fix hardcoded a 17-second shift back from liftoff; on 2026-11-23 that literal was parameterized as a scenario-driven `GRR_offset_sec` top-level input (default −5.0 s for AS-205 per TM-X-62831) feeding both the top-level `MES_Transform` and `Initial_Conditions` subsystems. Later the same day the LVDC's GRR latch migrated from the `bLiftoff` rising edge to a new `bGRR` plant discrete (fires at `sim_t = T_L' + GRR_offset_sec`), with first-BML trap-startup fixes in `lvdc_nav` (`t_latch_sec` for actual elapsed-time dT, and `G_S_prev` seeded to gravity at X_0) so the 5 s pad-hold's V_m and V_Sg integrals cancel exactly. Together these changes closed the plant \|V_e\| residual from −5.53 to −0.36 m/s and the PASCs 13 Z_S position residual from −5,222 m to −3,776 m. See [`docs/FRAME_ANCHOR_AUDIT.md`](docs/FRAME_ANCHOR_AUDIT.md) and [`docs/FRAME_ANCHOR_BRANCH_NOTES.md`](docs/FRAME_ANCHOR_BRANCH_NOTES.md) for the investigation trace.
 
@@ -107,8 +109,8 @@ Fidelity probe against TM-X-62831 Table 8 "Orbital Flight Listing" first row (po
 
 | Quantity | TMX Table 8 | Simulation | Residual |
 |---|---:|---:|---:|
-| Fischer altitude | 227,951 m | 228,454 m | +503 m |
-| Radius magnitude \|Xe\| | 6,600,287 m | 6,600,719 m | +432 m |
+| Fischer altitude | 227,951 m | 227,782 m | −169 m |
+| Radius magnitude \|Xe\| | 6,600,287 m | 6,600,120 m | −167 m |
 
 Residuals are consistent with the SECO precision floor (`memory/project_lvdc_precision_floor.md`). Phase D's Scarborough integrator is 3rd-order non-symplectic and carries a secular ~0.18 m/s radial drift on a 228 km near-circular orbit; over 10 min of orbital propagation this contributes an additional ~100 m. Extending the regression scenario to cover later Table 8 rows (flight time 1330 s and beyond needs sim_t ≥ 1630) is future work.
 
