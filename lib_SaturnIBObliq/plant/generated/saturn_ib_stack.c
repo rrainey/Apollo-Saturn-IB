@@ -1,6 +1,6 @@
 /*
  * saturn_ib_stack - Generated C code
- * Generated on: 2026-12-23T16:59:03.650Z
+ * Generated on: 2026-12-23T17:39:06.804Z
  * 
  * This code was automatically generated from a visual model.
  * Manual modifications may be overwritten on regeneration.
@@ -604,6 +604,10 @@ void saturn_ib_stack_init(saturn_ib_stack_t* model, double dt) {
     model->signals.On_Pad_Earth_Gravity_Model_J1 = 3; /* On_Pad_Earth_Gravity_Model_J1 */
     model->signals.On_Pad_Earth_Gravity_Model_J2 = 0.00108263; /* On_Pad_Earth_Gravity_Model_J2 */
     model->signals.On_Pad_Earth_Gravity_Model_Re = 6378137; /* On_Pad_Earth_Gravity_Model_Re */
+    /* Initialize On_Pad_Earth_Gravity_Model_Ones_vec (double[3]) */
+    model->signals.On_Pad_Earth_Gravity_Model_Ones_vec[0] = 1;
+    model->signals.On_Pad_Earth_Gravity_Model_Ones_vec[1] = 1;
+    model->signals.On_Pad_Earth_Gravity_Model_Ones_vec[2] = 1;
     model->signals.On_Pad_Ground = 0; /* On_Pad_Ground */
     model->signals.On_Pad_Initial_Conditions_LLA_to_ECF_WGS_84_ECC_2 = 0.006694380004260807; /* On_Pad_Initial_Conditions_LLA_to_ECF_WGS_84_ECC_2 */
     model->signals.On_Pad_Initial_Conditions_LLA_to_ECF_WGS_84_major = 6378137; /* On_Pad_Initial_Conditions_LLA_to_ECF_WGS_84_major */
@@ -637,6 +641,10 @@ void saturn_ib_stack_init(saturn_ib_stack_t* model, double dt) {
     model->signals.S_IB_Stage_Earth_Gravity_Model_J1 = 3; /* S_IB_Stage_Earth_Gravity_Model_J1 */
     model->signals.S_IB_Stage_Earth_Gravity_Model_J2 = 0.00108263; /* S_IB_Stage_Earth_Gravity_Model_J2 */
     model->signals.S_IB_Stage_Earth_Gravity_Model_Re = 6378137; /* S_IB_Stage_Earth_Gravity_Model_Re */
+    /* Initialize S_IB_Stage_Earth_Gravity_Model_Ones_vec (double[3]) */
+    model->signals.S_IB_Stage_Earth_Gravity_Model_Ones_vec[0] = 1;
+    model->signals.S_IB_Stage_Earth_Gravity_Model_Ones_vec[1] = 1;
+    model->signals.S_IB_Stage_Earth_Gravity_Model_Ones_vec[2] = 1;
     model->signals.S_IB_Stage_Ground = 0; /* S_IB_Stage_Ground */
     model->signals.S_IB_Stage_Ground1 = 0; /* S_IB_Stage_Ground1 */
     model->signals.S_IB_Stage_H_1_Engine_Cluster_Engine_1_Constant1 = 0; /* S_IB_Stage_H_1_Engine_Cluster_Engine_1_Constant1 */
@@ -871,6 +879,10 @@ void saturn_ib_stack_init(saturn_ib_stack_t* model, double dt) {
     model->signals.S_IVB_Stage_Earth_Gravity_Model_J1 = 3; /* S_IVB_Stage_Earth_Gravity_Model_J1 */
     model->signals.S_IVB_Stage_Earth_Gravity_Model_J2 = 0.00108263; /* S_IVB_Stage_Earth_Gravity_Model_J2 */
     model->signals.S_IVB_Stage_Earth_Gravity_Model_Re = 6378137; /* S_IVB_Stage_Earth_Gravity_Model_Re */
+    /* Initialize S_IVB_Stage_Earth_Gravity_Model_Ones_vec (double[3]) */
+    model->signals.S_IVB_Stage_Earth_Gravity_Model_Ones_vec[0] = 1;
+    model->signals.S_IVB_Stage_Earth_Gravity_Model_Ones_vec[1] = 1;
+    model->signals.S_IVB_Stage_Earth_Gravity_Model_Ones_vec[2] = 1;
     model->signals.S_IVB_Stage_Ground = 0; /* S_IVB_Stage_Ground */
     model->signals.S_IVB_Stage_Ground1 = 0; /* S_IVB_Stage_Ground1 */
     model->signals.S_IVB_Stage_Ground2 = 0; /* S_IVB_Stage_Ground2 */
@@ -3112,9 +3124,9 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
     if (model->enable_states.S_IB_Stage_enabled) {
             // Mux block: S_IB_Stage_Earth_Gravity_Model_Mux (1×3)
             // Vector output
-            model->signals.S_IB_Stage_Earth_Gravity_Model_Mux[0] = model->signals.S_IB_Stage_Earth_Gravity_Model_Bias;
+            model->signals.S_IB_Stage_Earth_Gravity_Model_Mux[0] = model->signals.S_IB_Stage_Earth_Gravity_Model_Bias1;
             model->signals.S_IB_Stage_Earth_Gravity_Model_Mux[1] = model->signals.S_IB_Stage_Earth_Gravity_Model_Bias1;
-            model->signals.S_IB_Stage_Earth_Gravity_Model_Mux[2] = model->signals.S_IB_Stage_Earth_Gravity_Model_Bias1;
+            model->signals.S_IB_Stage_Earth_Gravity_Model_Mux[2] = model->signals.S_IB_Stage_Earth_Gravity_Model_Bias;
     }
 
     /* S_IB_Stage_Earth_Gravity_Model_Re (from S_IB_Stage > Earth_Gravity_Model) */
@@ -3143,20 +3155,25 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
             }
     }
 
+    /* S_IB_Stage_Earth_Gravity_Model_Ones_vec (from S_IB_Stage > Earth_Gravity_Model) */
+    if (model->enable_states.S_IB_Stage_enabled) {
+            // Source block: S_IB_Stage_Earth_Gravity_Model_Ones_vec (constant)
+            // (constant value initialized in _init)
+    }
+
     /* S_IB_Stage_Earth_Gravity_Model_Bias2 (from S_IB_Stage > Earth_Gravity_Model) */
     if (model->enable_states.S_IB_Stage_enabled) {
-            // Evaluate block: S_IB_Stage_Earth_Gravity_Model_Bias2
-            // Expression: in(0)+(1)
-            // Input variables
-            double _eval_S_IB_Stage_Earth_Gravity_Model_Bias2_in0 = model->signals.S_IB_Stage_Earth_Gravity_Model_Product3[0]; // vector→scalar head
-            model->signals.S_IB_Stage_Earth_Gravity_Model_Bias2 = (_eval_S_IB_Stage_Earth_Gravity_Model_Bias2_in0 + 1);
+            // Vector addition with signs (size 3)
+            for (int i = 0; i < 3; i++) {
+                model->signals.S_IB_Stage_Earth_Gravity_Model_Bias2[i] = model->signals.S_IB_Stage_Earth_Gravity_Model_Product3[i] + model->signals.S_IB_Stage_Earth_Gravity_Model_Ones_vec[i];
+            }
     }
 
     /* S_IB_Stage_Earth_Gravity_Model_Product1 (from S_IB_Stage > Earth_Gravity_Model) */
     if (model->enable_states.S_IB_Stage_enabled) {
             // Vector element-wise *
             for (int i = 0; i < 3; i++) {
-                model->signals.S_IB_Stage_Earth_Gravity_Model_Product1[i] = (model->signals.S_IB_Stage_Earth_Gravity_Model_Bias2) * model->signals.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_xe_ye_ze[i];
+                model->signals.S_IB_Stage_Earth_Gravity_Model_Product1[i] = model->signals.S_IB_Stage_Earth_Gravity_Model_Bias2[i] * model->signals.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_xe_ye_ze[i];
             }
     }
 
@@ -6506,9 +6523,9 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
     /* On_Pad_Earth_Gravity_Model_Mux (from On_Pad > Earth_Gravity_Model) */
     // Mux block: On_Pad_Earth_Gravity_Model_Mux (1×3)
     // Vector output
-    model->signals.On_Pad_Earth_Gravity_Model_Mux[0] = model->signals.On_Pad_Earth_Gravity_Model_Bias;
+    model->signals.On_Pad_Earth_Gravity_Model_Mux[0] = model->signals.On_Pad_Earth_Gravity_Model_Bias1;
     model->signals.On_Pad_Earth_Gravity_Model_Mux[1] = model->signals.On_Pad_Earth_Gravity_Model_Bias1;
-    model->signals.On_Pad_Earth_Gravity_Model_Mux[2] = model->signals.On_Pad_Earth_Gravity_Model_Bias1;
+    model->signals.On_Pad_Earth_Gravity_Model_Mux[2] = model->signals.On_Pad_Earth_Gravity_Model_Bias;
 
     /* On_Pad_Earth_Gravity_Model_Re (from On_Pad > Earth_Gravity_Model) */
     // Source block: On_Pad_Earth_Gravity_Model_Re (constant)
@@ -6528,17 +6545,20 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
         model->signals.On_Pad_Earth_Gravity_Model_Product3[i] = (model->signals.On_Pad_Earth_Gravity_Model_Math_Function6) * (model->signals.On_Pad_Earth_Gravity_Model_Gain1) * model->signals.On_Pad_Earth_Gravity_Model_Mux[i];
     }
 
+    /* On_Pad_Earth_Gravity_Model_Ones_vec (from On_Pad > Earth_Gravity_Model) */
+    // Source block: On_Pad_Earth_Gravity_Model_Ones_vec (constant)
+    // (constant value initialized in _init)
+
     /* On_Pad_Earth_Gravity_Model_Bias2 (from On_Pad > Earth_Gravity_Model) */
-    // Evaluate block: On_Pad_Earth_Gravity_Model_Bias2
-    // Expression: in(0)+(1)
-    // Input variables
-    double _eval_On_Pad_Earth_Gravity_Model_Bias2_in0 = model->signals.On_Pad_Earth_Gravity_Model_Product3[0]; // vector→scalar head
-    model->signals.On_Pad_Earth_Gravity_Model_Bias2 = (_eval_On_Pad_Earth_Gravity_Model_Bias2_in0 + 1);
+    // Vector addition with signs (size 3)
+    for (int i = 0; i < 3; i++) {
+        model->signals.On_Pad_Earth_Gravity_Model_Bias2[i] = model->signals.On_Pad_Earth_Gravity_Model_Product3[i] + model->signals.On_Pad_Earth_Gravity_Model_Ones_vec[i];
+    }
 
     /* On_Pad_Earth_Gravity_Model_Product1 (from On_Pad > Earth_Gravity_Model) */
     // Vector element-wise *
     for (int i = 0; i < 3; i++) {
-        model->signals.On_Pad_Earth_Gravity_Model_Product1[i] = (model->signals.On_Pad_Earth_Gravity_Model_Bias2) * model->signals.On_Pad_Initial_Conditions_Product[i];
+        model->signals.On_Pad_Earth_Gravity_Model_Product1[i] = model->signals.On_Pad_Earth_Gravity_Model_Bias2[i] * model->signals.On_Pad_Initial_Conditions_Product[i];
     }
 
     /* On_Pad_Earth_Gravity_Model_Divide (from On_Pad > Earth_Gravity_Model) */
@@ -6721,9 +6741,9 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
     if (model->enable_states.S_IVB_Stage_enabled) {
             // Mux block: S_IVB_Stage_Earth_Gravity_Model_Mux (1×3)
             // Vector output
-            model->signals.S_IVB_Stage_Earth_Gravity_Model_Mux[0] = model->signals.S_IVB_Stage_Earth_Gravity_Model_Bias;
+            model->signals.S_IVB_Stage_Earth_Gravity_Model_Mux[0] = model->signals.S_IVB_Stage_Earth_Gravity_Model_Bias1;
             model->signals.S_IVB_Stage_Earth_Gravity_Model_Mux[1] = model->signals.S_IVB_Stage_Earth_Gravity_Model_Bias1;
-            model->signals.S_IVB_Stage_Earth_Gravity_Model_Mux[2] = model->signals.S_IVB_Stage_Earth_Gravity_Model_Bias1;
+            model->signals.S_IVB_Stage_Earth_Gravity_Model_Mux[2] = model->signals.S_IVB_Stage_Earth_Gravity_Model_Bias;
     }
 
     /* S_IVB_Stage_Earth_Gravity_Model_Re (from S_IVB_Stage > Earth_Gravity_Model) */
@@ -6752,20 +6772,25 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
             }
     }
 
+    /* S_IVB_Stage_Earth_Gravity_Model_Ones_vec (from S_IVB_Stage > Earth_Gravity_Model) */
+    if (model->enable_states.S_IVB_Stage_enabled) {
+            // Source block: S_IVB_Stage_Earth_Gravity_Model_Ones_vec (constant)
+            // (constant value initialized in _init)
+    }
+
     /* S_IVB_Stage_Earth_Gravity_Model_Bias2 (from S_IVB_Stage > Earth_Gravity_Model) */
     if (model->enable_states.S_IVB_Stage_enabled) {
-            // Evaluate block: S_IVB_Stage_Earth_Gravity_Model_Bias2
-            // Expression: in(0)+(1)
-            // Input variables
-            double _eval_S_IVB_Stage_Earth_Gravity_Model_Bias2_in0 = model->signals.S_IVB_Stage_Earth_Gravity_Model_Product3[0]; // vector→scalar head
-            model->signals.S_IVB_Stage_Earth_Gravity_Model_Bias2 = (_eval_S_IVB_Stage_Earth_Gravity_Model_Bias2_in0 + 1);
+            // Vector addition with signs (size 3)
+            for (int i = 0; i < 3; i++) {
+                model->signals.S_IVB_Stage_Earth_Gravity_Model_Bias2[i] = model->signals.S_IVB_Stage_Earth_Gravity_Model_Product3[i] + model->signals.S_IVB_Stage_Earth_Gravity_Model_Ones_vec[i];
+            }
     }
 
     /* S_IVB_Stage_Earth_Gravity_Model_Product1 (from S_IVB_Stage > Earth_Gravity_Model) */
     if (model->enable_states.S_IVB_Stage_enabled) {
             // Vector element-wise *
             for (int i = 0; i < 3; i++) {
-                model->signals.S_IVB_Stage_Earth_Gravity_Model_Product1[i] = (model->signals.S_IVB_Stage_Earth_Gravity_Model_Bias2) * model->signals.S_IVB_Stage_Custom_Variable_Mass_6DoF_Quaternion_xe_ye_ze[i];
+                model->signals.S_IVB_Stage_Earth_Gravity_Model_Product1[i] = model->signals.S_IVB_Stage_Earth_Gravity_Model_Bias2[i] * model->signals.S_IVB_Stage_Custom_Variable_Mass_6DoF_Quaternion_xe_ye_ze[i];
             }
     }
 

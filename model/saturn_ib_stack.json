@@ -1800,7 +1800,7 @@
                       },
                       "parameters": {
                         "signalType": "constant",
-                        "value": 0.00007292115,
+                        "value": 7.292115e-05,
                         "dataType": "double",
                         "showName": false
                       }
@@ -6866,7 +6866,7 @@
                         "value": [
                           0,
                           0,
-                          0.00007292115
+                          7.292115e-05
                         ],
                         "dataType": "double[3]",
                         "showName": false
@@ -8673,7 +8673,7 @@
                                   "value": [
                                     0,
                                     0,
-                                    0.00007292115
+                                    7.292115e-05
                                   ],
                                   "dataType": "double[3]",
                                   "showName": false
@@ -11598,15 +11598,15 @@
                               },
                               {
                                 "id": "evaluate_959",
-                                "type": "evaluate",
+                                "type": "sum",
                                 "name": "Bias2",
                                 "position": {
                                   "x": 1744,
                                   "y": 450
                                 },
                                 "parameters": {
-                                  "numInputs": 1,
-                                  "expression": "in(0)+(1)",
+                                  "signs": "++",
+                                  "numInputs": 2,
                                   "showName": false
                                 }
                               },
@@ -11879,7 +11879,8 @@
                                   "x": 1029,
                                   "y": 470
                                 },
-                                "parameters": {                                  "showName": false
+                                "parameters": {
+                                  "showName": false
                                 }
                               },
                               {
@@ -11916,6 +11917,25 @@
                                 },
                                 "parameters": {
                                   "portName": "g_m_s_2",
+                                  "dataType": "double[3]",
+                                  "showName": false
+                                }
+                              },
+                              {
+                                "id": "source_ones_subsystem_953",
+                                "type": "source",
+                                "name": "Ones_vec",
+                                "position": {
+                                  "x": 1744,
+                                  "y": 510
+                                },
+                                "parameters": {
+                                  "signalType": "constant",
+                                  "value": [
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "dataType": "double[3]",
                                   "showName": false
                                 }
@@ -12071,7 +12091,7 @@
                                 "sourceBlockId": "evaluate_958",
                                 "sourcePortIndex": 0,
                                 "targetBlockId": "mux_975",
-                                "targetPortIndex": 2
+                                "targetPortIndex": 0
                               },
                               {
                                 "id": "wire_1000",
@@ -12085,7 +12105,7 @@
                                 "sourceBlockId": "evaluate_957",
                                 "sourcePortIndex": 0,
                                 "targetBlockId": "mux_975",
-                                "targetPortIndex": 0
+                                "targetPortIndex": 2
                               },
                               {
                                 "id": "wire_1002",
@@ -12207,6 +12227,13 @@
                                 "routing": {
                                   "midpointOffset": -27
                                 }
+                              },
+                              {
+                                "id": "wire_ones_subsystem_953",
+                                "sourceBlockId": "source_ones_subsystem_953",
+                                "sourcePortIndex": 0,
+                                "targetBlockId": "evaluate_959",
+                                "targetPortIndex": 1
                               }
                             ],
                             "extents": {
@@ -14844,7 +14871,7 @@
                                   "value": [
                                     0,
                                     0,
-                                    0.00007292115
+                                    7.292115e-05
                                   ],
                                   "dataType": "double[3]",
                                   "showName": false
@@ -15303,7 +15330,7 @@
                         "value": [
                           0,
                           0,
-                          0.00007292115
+                          7.292115e-05
                         ],
                         "dataType": "double[3]",
                         "showName": false
@@ -22380,15 +22407,15 @@
                               },
                               {
                                 "id": "evaluate_1821",
-                                "type": "evaluate",
+                                "type": "sum",
                                 "name": "Bias2",
                                 "position": {
                                   "x": 1744,
                                   "y": 450
                                 },
                                 "parameters": {
-                                  "numInputs": 1,
-                                  "expression": "in(0)+(1)",
+                                  "signs": "++",
+                                  "numInputs": 2,
                                   "showName": false
                                 }
                               },
@@ -22661,7 +22688,8 @@
                                   "x": 1029,
                                   "y": 470
                                 },
-                                "parameters": {                                  "showName": false
+                                "parameters": {
+                                  "showName": false
                                 }
                               },
                               {
@@ -22698,6 +22726,25 @@
                                 },
                                 "parameters": {
                                   "portName": "g_m_s_2",
+                                  "dataType": "double[3]",
+                                  "showName": false
+                                }
+                              },
+                              {
+                                "id": "source_ones_subsystem_1815",
+                                "type": "source",
+                                "name": "Ones_vec",
+                                "position": {
+                                  "x": 1744,
+                                  "y": 510
+                                },
+                                "parameters": {
+                                  "signalType": "constant",
+                                  "value": [
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "dataType": "double[3]",
                                   "showName": false
                                 }
@@ -22853,7 +22900,7 @@
                                 "sourceBlockId": "evaluate_1820",
                                 "sourcePortIndex": 0,
                                 "targetBlockId": "mux_1837",
-                                "targetPortIndex": 2
+                                "targetPortIndex": 0
                               },
                               {
                                 "id": "wire_1862",
@@ -22867,7 +22914,7 @@
                                 "sourceBlockId": "evaluate_1819",
                                 "sourcePortIndex": 0,
                                 "targetBlockId": "mux_1837",
-                                "targetPortIndex": 0
+                                "targetPortIndex": 2
                               },
                               {
                                 "id": "wire_1864",
@@ -22989,6 +23036,13 @@
                                 "routing": {
                                   "midpointOffset": -27
                                 }
+                              },
+                              {
+                                "id": "wire_ones_subsystem_1815",
+                                "sourceBlockId": "source_ones_subsystem_1815",
+                                "sourcePortIndex": 0,
+                                "targetBlockId": "evaluate_1821",
+                                "targetPortIndex": 1
                               }
                             ],
                             "extents": {
@@ -23764,7 +23818,7 @@
                                               1
                                             ],
                                             "denominator": [
-                                              0.00001942,
+                                              1.942e-05,
                                               0.0007963,
                                               0.05576,
                                               1
@@ -23851,7 +23905,7 @@
                                               1
                                             ],
                                             "denominator": [
-                                              0.00001942,
+                                              1.942e-05,
                                               0.0007963,
                                               0.05576,
                                               1
@@ -25026,7 +25080,7 @@
                                               1
                                             ],
                                             "denominator": [
-                                              0.00001942,
+                                              1.942e-05,
                                               0.0007963,
                                               0.05576,
                                               1
@@ -25113,7 +25167,7 @@
                                               1
                                             ],
                                             "denominator": [
-                                              0.00001942,
+                                              1.942e-05,
                                               0.0007963,
                                               0.05576,
                                               1
@@ -26288,7 +26342,7 @@
                                               1
                                             ],
                                             "denominator": [
-                                              0.00001942,
+                                              1.942e-05,
                                               0.0007963,
                                               0.05576,
                                               1
@@ -26375,7 +26429,7 @@
                                               1
                                             ],
                                             "denominator": [
-                                              0.00001942,
+                                              1.942e-05,
                                               0.0007963,
                                               0.05576,
                                               1
@@ -27550,7 +27604,7 @@
                                               1
                                             ],
                                             "denominator": [
-                                              0.00001942,
+                                              1.942e-05,
                                               0.0007963,
                                               0.05576,
                                               1
@@ -27637,7 +27691,7 @@
                                               1
                                             ],
                                             "denominator": [
-                                              0.00001942,
+                                              1.942e-05,
                                               0.0007963,
                                               0.05576,
                                               1
@@ -33715,7 +33769,7 @@
                                   "value": [
                                     0,
                                     0,
-                                    0.00007292115
+                                    7.292115e-05
                                   ],
                                   "dataType": "double[3]",
                                   "showName": false
@@ -45425,15 +45479,15 @@
                               },
                               {
                                 "id": "evaluate_3686",
-                                "type": "evaluate",
+                                "type": "sum",
                                 "name": "Bias2",
                                 "position": {
                                   "x": 1744,
                                   "y": 450
                                 },
                                 "parameters": {
-                                  "numInputs": 1,
-                                  "expression": "in(0)+(1)",
+                                  "signs": "++",
+                                  "numInputs": 2,
                                   "showName": false
                                 }
                               },
@@ -45706,7 +45760,8 @@
                                   "x": 1029,
                                   "y": 470
                                 },
-                                "parameters": {                                  "showName": false
+                                "parameters": {
+                                  "showName": false
                                 }
                               },
                               {
@@ -45743,6 +45798,25 @@
                                 },
                                 "parameters": {
                                   "portName": "g_m_s_2",
+                                  "dataType": "double[3]",
+                                  "showName": false
+                                }
+                              },
+                              {
+                                "id": "source_ones_subsystem_3680",
+                                "type": "source",
+                                "name": "Ones_vec",
+                                "position": {
+                                  "x": 1744,
+                                  "y": 510
+                                },
+                                "parameters": {
+                                  "signalType": "constant",
+                                  "value": [
+                                    1,
+                                    1,
+                                    1
+                                  ],
                                   "dataType": "double[3]",
                                   "showName": false
                                 }
@@ -45898,7 +45972,7 @@
                                 "sourceBlockId": "evaluate_3685",
                                 "sourcePortIndex": 0,
                                 "targetBlockId": "mux_3702",
-                                "targetPortIndex": 2
+                                "targetPortIndex": 0
                               },
                               {
                                 "id": "wire_3727",
@@ -45912,7 +45986,7 @@
                                 "sourceBlockId": "evaluate_3684",
                                 "sourcePortIndex": 0,
                                 "targetBlockId": "mux_3702",
-                                "targetPortIndex": 0
+                                "targetPortIndex": 2
                               },
                               {
                                 "id": "wire_3729",
@@ -46034,6 +46108,13 @@
                                 "routing": {
                                   "midpointOffset": -27
                                 }
+                              },
+                              {
+                                "id": "wire_ones_subsystem_3680",
+                                "sourceBlockId": "source_ones_subsystem_3680",
+                                "sourcePortIndex": 0,
+                                "targetBlockId": "evaluate_3686",
+                                "targetPortIndex": 1
                               }
                             ],
                             "extents": {
@@ -46886,7 +46967,7 @@
                                               1
                                             ],
                                             "denominator": [
-                                              0.000034542,
+                                              3.4542e-05,
                                               0.0016582,
                                               0.062686,
                                               1
@@ -47646,7 +47727,7 @@
                                               1
                                             ],
                                             "denominator": [
-                                              0.000034542,
+                                              3.4542e-05,
                                               0.0016582,
                                               0.062686,
                                               1
@@ -48797,7 +48878,7 @@
                                   "value": [
                                     0,
                                     0,
-                                    0.00007292115
+                                    7.292115e-05
                                   ],
                                   "dataType": "double[3]",
                                   "showName": false
@@ -52321,7 +52402,7 @@
                                     1
                                   ],
                                   "denominator": [
-                                    0.00006333,
+                                    6.333e-05,
                                     0.01114,
                                     1
                                   ],
@@ -52341,7 +52422,7 @@
                                     1
                                   ],
                                   "denominator": [
-                                    0.00006333,
+                                    6.333e-05,
                                     0.01114,
                                     1
                                   ],
@@ -52361,7 +52442,7 @@
                                     1
                                   ],
                                   "denominator": [
-                                    0.00006333,
+                                    6.333e-05,
                                     0.01114,
                                     1
                                   ],
@@ -53274,7 +53355,7 @@
                                               1
                                             ],
                                             "denominator": [
-                                              0.0000668,
+                                              6.68e-05,
                                               0.0165,
                                               0.156,
                                               1
@@ -53297,7 +53378,7 @@
                                               1
                                             ],
                                             "denominator": [
-                                              0.0000668,
+                                              6.68e-05,
                                               0.0165,
                                               0.156,
                                               1
@@ -53774,7 +53855,7 @@
                                               1
                                             ],
                                             "denominator": [
-                                              0.00007462,
+                                              7.462e-05,
                                               0.003842,
                                               0.07974,
                                               1
@@ -53797,7 +53878,7 @@
                                               1
                                             ],
                                             "denominator": [
-                                              0.00007225,
+                                              7.225e-05,
                                               0.003759,
                                               0.07917,
                                               1
@@ -53820,7 +53901,7 @@
                                               1
                                             ],
                                             "denominator": [
-                                              0.00007225,
+                                              7.225e-05,
                                               0.003759,
                                               0.07917,
                                               1
@@ -53843,7 +53924,7 @@
                                               1
                                             ],
                                             "denominator": [
-                                              0.00007462,
+                                              7.462e-05,
                                               0.003842,
                                               0.07974,
                                               1
@@ -60471,7 +60552,7 @@
                                           },
                                           "parameters": {
                                             "signalType": "constant",
-                                            "value": 1.51505854565e-7,
+                                            "value": 1.51505854565e-07,
                                             "dataType": "double",
                                             "showName": false
                                           }
@@ -90159,7 +90240,7 @@
         "dataType": "double",
         "defaultValue": "0.00002321",
         "signalType": "double",
-        "value": 0.00002321
+        "value": 2.321e-05
       }
     ],
     "dataStores": [

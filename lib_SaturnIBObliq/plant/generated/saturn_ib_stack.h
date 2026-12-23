@@ -521,7 +521,7 @@ typedef struct {
     double On_Pad_Earth_Gravity_Model_Add;
     double On_Pad_Earth_Gravity_Model_Bias;
     double On_Pad_Earth_Gravity_Model_Bias1;
-    double On_Pad_Earth_Gravity_Model_Bias2;
+    double On_Pad_Earth_Gravity_Model_Bias2[3];
     double On_Pad_Earth_Gravity_Model_Demux_0;
     double On_Pad_Earth_Gravity_Model_Demux_1;
     double On_Pad_Earth_Gravity_Model_Demux_2;
@@ -546,6 +546,7 @@ typedef struct {
     double On_Pad_Earth_Gravity_Model_Trigonometric_Function;
     double On_Pad_Earth_Gravity_Model_Unary_Minus[3];
     double On_Pad_Earth_Gravity_Model_Unary_Minus1;
+    double On_Pad_Earth_Gravity_Model_Ones_vec[3];
     double On_Pad_Ground;
     double On_Pad_Initial_Conditions__3x3_Cross_Product[3];
     double On_Pad_Initial_Conditions_Angle_Conversion;
@@ -796,7 +797,7 @@ typedef struct {
     double S_IB_Stage_Earth_Gravity_Model_Add;
     double S_IB_Stage_Earth_Gravity_Model_Bias;
     double S_IB_Stage_Earth_Gravity_Model_Bias1;
-    double S_IB_Stage_Earth_Gravity_Model_Bias2;
+    double S_IB_Stage_Earth_Gravity_Model_Bias2[3];
     double S_IB_Stage_Earth_Gravity_Model_Demux_0;
     double S_IB_Stage_Earth_Gravity_Model_Demux_1;
     double S_IB_Stage_Earth_Gravity_Model_Demux_2;
@@ -821,6 +822,7 @@ typedef struct {
     double S_IB_Stage_Earth_Gravity_Model_Trigonometric_Function;
     double S_IB_Stage_Earth_Gravity_Model_Unary_Minus[3];
     double S_IB_Stage_Earth_Gravity_Model_Unary_Minus1;
+    double S_IB_Stage_Earth_Gravity_Model_Ones_vec[3];
     double S_IB_Stage_Ground;
     double S_IB_Stage_Ground1;
     double S_IB_Stage_H_1_Engine_Cluster_Add2[3];
@@ -1337,7 +1339,7 @@ typedef struct {
     double S_IVB_Stage_Earth_Gravity_Model_Add;
     double S_IVB_Stage_Earth_Gravity_Model_Bias;
     double S_IVB_Stage_Earth_Gravity_Model_Bias1;
-    double S_IVB_Stage_Earth_Gravity_Model_Bias2;
+    double S_IVB_Stage_Earth_Gravity_Model_Bias2[3];
     double S_IVB_Stage_Earth_Gravity_Model_Demux_0;
     double S_IVB_Stage_Earth_Gravity_Model_Demux_1;
     double S_IVB_Stage_Earth_Gravity_Model_Demux_2;
@@ -1362,6 +1364,7 @@ typedef struct {
     double S_IVB_Stage_Earth_Gravity_Model_Trigonometric_Function;
     double S_IVB_Stage_Earth_Gravity_Model_Unary_Minus[3];
     double S_IVB_Stage_Earth_Gravity_Model_Unary_Minus1;
+    double S_IVB_Stage_Earth_Gravity_Model_Ones_vec[3];
     double S_IVB_Stage_Ground;
     double S_IVB_Stage_Ground1;
     double S_IVB_Stage_Ground2;
