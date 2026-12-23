@@ -1,11 +1,12 @@
 /*
  * LVDA_LVDC - Segregated Subsystem
  * Generated C code for subsystem module
- * Generated on: 2026-11-22T15:21:08.295Z
+ * Generated on: 2026-12-23T16:59:03.618Z
  */
 
 #include "LVDA_LVDC.h"
 #include <string.h>
+#include <stdlib.h>
 
 /*
  * Initialize subsystem to default state
@@ -21,6 +22,9 @@ void LVDA_LVDC_init(LVDA_LVDC_t* model) {
     model->dt = 0.0;
     model->sample_tick = 0ULL;
     model->enabled = 1;
+#ifdef OBLIQ_ASSERTS
+    model->stop_requested = 0;
+#endif
 
     /* Initialize constant sources */
     model->signals.Constant2 = -28; /* Constant2 */
@@ -138,7 +142,7 @@ void LVDA_LVDC_init(LVDA_LVDC_t* model) {
 
 /* IGM terminal Chi latch: hold Add12/Add14 after first terminal major
  * (Add8<=15 / Position_Correction Compare) so atan(vigained) cannot
- * slew Chi_Z as vigained_y collapses. See RTW_VS_OBLIQ_CODEGEN_DISPARITY §1h. */
+ * slew Chi_Z as vigained_y collapses. */
 static int s_obliq_chi_term_hits = 0;
 static int s_obliq_chi_ang_latched = 0;
 static double s_obliq_chi_add12_latched = 0.0;
@@ -4718,4 +4722,19 @@ void LVDA_LVDC_update_memory_states(LVDA_LVDC_t* model) {
         model->states.LVDC_Iterative_Guidance_Mode_SMCZ_Chi_z_last_state = model->signals.LVDC_Iterative_Guidance_Mode_Demux5_1;
     }
 }
+
+#ifdef OBLIQ_ASSERTS
+int LVDA_LVDC_assert_count(void) {
+    return 0;
+}
+
+int LVDA_LVDC_assert_result(const LVDA_LVDC_t* model, int index, obliq_assert_result_t* r) {
+    (void)model; (void)index; (void)r;
+    return -1;
+}
+
+int LVDA_LVDC_stop_requested(const LVDA_LVDC_t* model) {
+    return model->stop_requested;
+}
+#endif /* OBLIQ_ASSERTS */
 

@@ -8,6 +8,32 @@
 #define M_PI 3.14159265358979323846
 #endif
 
+/* Assert blocks: compiled only when OBLIQ_ASSERTS is defined */
+#ifdef OBLIQ_ASSERTS
+#ifndef OBLIQ_ASSERT_RESULT_DEFINED
+#define OBLIQ_ASSERT_RESULT_DEFINED
+typedef enum {
+    OBLIQ_ASSERT_NOT_CHECKED = 0,
+    OBLIQ_ASSERT_PASSED = 1,
+    OBLIQ_ASSERT_FAILED = 2
+} obliq_assert_status_t;
+
+typedef struct {
+    const char* name;            /* block name */
+    const char* qualified_name;  /* flattened name, unique in the model */
+    const char* block_id;        /* editor block id */
+    int stops_on_failure;
+    obliq_assert_status_t status;
+    unsigned long checks;        /* steps checked */
+    unsigned long failures;      /* steps failed */
+    double first_fail_time;      /* -1 when none */
+    double first_fail_value;
+    int first_fail_index;        /* flat element index; -1 for a scalar or when none */
+    double worst_violation;      /* largest amount outside the condition */
+} obliq_assert_result_t;
+#endif
+#endif
+
 /*
  * Subsystem / host model parameters
  * Source blocks reference PARAM_<name>
@@ -852,6 +878,9 @@ typedef struct {
     double dt; /* Time step (synced from parent) */
     unsigned long long sample_tick; /* Synced from parent (multi-rate hits) */
     int enabled; /* Enable state: 1=enabled, 0=disabled */
+#ifdef OBLIQ_ASSERTS
+    int stop_requested; /* set by an Assert that stops on failure */
+#endif
 } LVDA_LVDC_t;
 
 /*
@@ -865,6 +894,15 @@ void LVDA_LVDC_compute_outputs(LVDA_LVDC_t* model);
 void LVDA_LVDC_update_memory_states(LVDA_LVDC_t* model);
 /* Update nested Action/Enable scopes inside this module */
 void LVDA_LVDC_evaluate_enable_states(LVDA_LVDC_t* model);
+#ifdef OBLIQ_ASSERTS
+/* Number of Assert blocks reported by LVDA_LVDC_assert_result */
+int LVDA_LVDC_assert_count(void);
+/* Result of Assert block i; returns 0, or -1 for a bad index */
+int LVDA_LVDC_assert_result(const LVDA_LVDC_t* model, int index, obliq_assert_result_t* result);
+/* Non-zero once an Assert set to stop on failure has failed */
+int LVDA_LVDC_stop_requested(const LVDA_LVDC_t* model);
+#endif
+
 
 #ifdef __cplusplus
 }

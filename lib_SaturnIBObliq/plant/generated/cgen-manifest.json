@@ -2,12 +2,12 @@
   "modelName": "saturn_ib_stack",
   "displayName": "saturn_ib_stack",
   "profile": "saturn-ib-stack",
-  "sourceJson": "/home/riley/src/Apollo-Saturn-IB/model/saturn_ib_stack.json",
-  "generatedAt": "2026-11-22T15:21:08.454Z",
+  "sourceJson": "/home/riley/src/DSKY-matic/Apollo-Saturn-IB/model/saturn_ib_stack.json",
+  "generatedAt": "2026-12-23T16:59:03.756Z",
   "generator": {
     "name": "obliq-2",
-    "version": "3.8.5",
-    "commit": "67866ac2a23c3cf5fb9c1472e21de355881b3814",
+    "version": "3.10.0",
+    "commit": "92979b2c86165b12f0dabb8911b13b4c6bcbbc4e",
     "dirty": false
   },
   "warnings": [

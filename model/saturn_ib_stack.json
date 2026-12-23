@@ -87284,8 +87284,8 @@
           },
           {
             "id": "wire_7071",
-            "sourceBlockId": "subsystem_238",
-            "sourcePortIndex": 2,
+            "sourceBlockId": "subsystem_689",
+            "sourcePortIndex": 7,
             "targetBlockId": "sheet_label_sink_203",
             "targetPortIndex": 0
           },

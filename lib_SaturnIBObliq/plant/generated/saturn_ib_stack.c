@@ -1,6 +1,6 @@
 /*
  * saturn_ib_stack - Generated C code
- * Generated on: 2026-11-22T15:21:08.348Z
+ * Generated on: 2026-12-23T16:59:03.650Z
  * 
  * This code was automatically generated from a visual model.
  * Manual modifications may be overwritten on regeneration.
@@ -8,6 +8,7 @@
 
 #include "saturn_ib_stack.h"
 #include <string.h>
+#include <stdlib.h>
 #include <math.h>
 
 /*
@@ -1346,12 +1347,23 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
 
     /* Compute block outputs in dependency order */
 
-    /* Initial_Conditions_Demux (from Initial_Conditions) */
-    // Demux block: Initial_Conditions_Demux
+    /* On_Pad_Initial_Conditions_Demux (from On_Pad > Initial_Conditions) */
+    // Demux block: On_Pad_Initial_Conditions_Demux
     // Demux vector input
-    model->signals.Initial_Conditions_Demux_0 = model->signals.CG_LLA_deg_m[0];
-    model->signals.Initial_Conditions_Demux_1 = model->signals.CG_LLA_deg_m[1];
-    model->signals.Initial_Conditions_Demux_2 = model->signals.CG_LLA_deg_m[2];
+    model->signals.On_Pad_Initial_Conditions_Demux_0 = model->signals.CG_LLA_deg_m[0];
+    model->signals.On_Pad_Initial_Conditions_Demux_1 = model->signals.CG_LLA_deg_m[1];
+    model->signals.On_Pad_Initial_Conditions_Demux_2 = model->signals.CG_LLA_deg_m[2];
+
+    /* Earth_s_Rotation_omega_e_rad_per_sec (from Earth_s_Rotation) */
+    // Source block: Earth_s_Rotation_omega_e_rad_per_sec (constant)
+    // (constant value initialized in _init)
+
+    /* Earth_s_Rotation_Time_sec (from Earth_s_Rotation) */
+    // Clock block: Earth_s_Rotation_Time_sec
+    model->signals.Earth_s_Rotation_Time_sec = model->time;
+
+    /* Earth_s_Rotation_Product2 (from Earth_s_Rotation) */
+    model->signals.Earth_s_Rotation_Product2 = model->signals.Earth_s_Rotation_omega_e_rad_per_sec * model->signals.Earth_s_Rotation_Time_sec;
 
     /* Initial_Conditions_T_to_GMST_one_day (from Initial_Conditions > T_to_GMST) */
     // Source block: Initial_Conditions_T_to_GMST_one_day (constant)
@@ -1456,187 +1468,198 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
     // Scale block: Initial_Conditions_T_to_GMST_seconds_to_degrees (gain = 0.00416666666667)
     model->signals.Initial_Conditions_T_to_GMST_seconds_to_degrees = model->signals.Initial_Conditions_T_to_GMST_Math_Function * 0.00416666666667;
 
-    /* Initial_Conditions_Sum (from Initial_Conditions) */
-    model->signals.Initial_Conditions_Sum = model->signals.Initial_Conditions_T_to_GMST_seconds_to_degrees + model->signals.Initial_Conditions_Demux_1;
+    /* Earth_s_Rotation_Angle_Conversion3 (from Earth_s_Rotation) */
+    // Units Conversion: Earth_s_Rotation_Angle_Conversion3 (deg -> rad)
+    model->signals.Earth_s_Rotation_Angle_Conversion3 = model->signals.Initial_Conditions_T_to_GMST_seconds_to_degrees * (M_PI / 180.0);
 
-    /* Initial_Conditions_Position_1_Azimuth_deg (from Initial_Conditions) */
-    // Source block: Initial_Conditions_Position_1_Azimuth_deg (constant)
+    /* Earth_s_Rotation_Sum (from Earth_s_Rotation) */
+    model->signals.Earth_s_Rotation_Sum = model->signals.Earth_s_Rotation_Angle_Conversion3 + model->signals.Earth_s_Rotation_Product2;
+
+    /* On_Pad_Initial_Conditions_Angle_Conversion3 (from On_Pad > Initial_Conditions) */
+    // Units Conversion: On_Pad_Initial_Conditions_Angle_Conversion3 (rad -> deg)
+    model->signals.On_Pad_Initial_Conditions_Angle_Conversion3 = model->signals.Earth_s_Rotation_Sum * (180.0 / M_PI);
+
+    /* On_Pad_Initial_Conditions_Sum (from On_Pad > Initial_Conditions) */
+    model->signals.On_Pad_Initial_Conditions_Sum = model->signals.On_Pad_Initial_Conditions_Angle_Conversion3 + model->signals.On_Pad_Initial_Conditions_Demux_1;
+
+    /* On_Pad_Initial_Conditions_Position_1_Azimuth_deg (from On_Pad > Initial_Conditions) */
+    // Source block: On_Pad_Initial_Conditions_Position_1_Azimuth_deg (constant)
     // Using parameter: pad_roll_L_deg → PARAM_pad_roll_L_deg
-    model->signals.Initial_Conditions_Position_1_Azimuth_deg = PARAM_pad_roll_L_deg;
+    model->signals.On_Pad_Initial_Conditions_Position_1_Azimuth_deg = PARAM_pad_roll_L_deg;
 
-    /* Initial_Conditions_L_V_Inertial_Orientation_Mux (from Initial_Conditions > L_V_Inertial_Orientation) */
+    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Mux (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation) */
     if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Mux block: Initial_Conditions_L_V_Inertial_Orientation_Mux (1×3)
+            // Mux block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Mux (1×3)
             // Vector output
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_Mux[0] = model->signals.Initial_Conditions_Position_1_Azimuth_deg;
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_Mux[1] = model->signals.Initial_Conditions_Demux_0;
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_Mux[2] = model->signals.Initial_Conditions_Sum;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Mux[0] = model->signals.On_Pad_Initial_Conditions_Position_1_Azimuth_deg;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Mux[1] = model->signals.On_Pad_Initial_Conditions_Demux_0;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Mux[2] = model->signals.On_Pad_Initial_Conditions_Sum;
     }
 
-    /* Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2 (from Initial_Conditions > L_V_Inertial_Orientation) */
+    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation) */
     if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Units Conversion: Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2 (deg -> rad)
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[0] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_Mux[0] * (M_PI / 180.0);
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[1] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_Mux[1] * (M_PI / 180.0);
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[2] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_Mux[2] * (M_PI / 180.0);
+            // Units Conversion: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2 (deg -> rad)
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[0] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Mux[0] * (M_PI / 180.0);
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[1] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Mux[1] * (M_PI / 180.0);
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[2] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Mux[2] * (M_PI / 180.0);
     }
 
-    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
     if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Trig block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3 (sincos)
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[0] = sin(model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[0]);
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[0] = cos(model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[0]);
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[1] = sin(model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[1]);
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[1] = cos(model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[1]);
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[2] = sin(model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[2]);
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[2] = cos(model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[2]);
+            // Trig block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3 (sincos)
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[0] = sin(model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[0]);
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[0] = cos(model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[0]);
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[1] = sin(model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[1]);
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[1] = cos(model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[1]);
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[2] = sin(model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[2]);
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[2] = cos(model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[2]);
     }
 
-    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900047 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900077 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
     if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Demux block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900047
+            // Demux block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900077
             // Demux vector input
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900047_0 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[0];
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900047_1 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[1];
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900047_2 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[2];
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900077_0 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[0];
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900077_1 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[1];
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900077_2 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[2];
     }
 
-    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900052 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900082 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
     if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Demux block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900052
+            // Demux block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900082
             // Demux vector input
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900052_0 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[0];
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900052_1 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[1];
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900052_2 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[2];
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900082_0 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[0];
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900082_1 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[1];
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900082_2 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[2];
     }
 
-    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
     if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Mux block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux (1×6)
+            // Mux block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux (1×6)
             // Vector output
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900047_0;
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900047_1;
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900047_2;
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900052_0;
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900052_1;
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900052_2;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900077_0;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900077_1;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900077_2;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900082_0;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900082_1;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900082_2;
     }
 
-    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__33 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__33 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
     if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__33
+            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__33
             // Expression: in(0)[4]*in(0)[3]
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__33 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3];
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__33 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3];
     }
 
-    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__22 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__22 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
     if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__22
+            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__22
             // Expression: in(0)[1]*in(0)[0]*in(0)[2]+in(0)[3]*in(0)[5]
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__22 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2]+model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5];
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__22 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2]+model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5];
     }
 
-    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__11 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__11 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
     if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__11
+            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__11
             // Expression: in(0)[4]*in(0)[5]
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__11 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5];
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__11 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5];
     }
 
-    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__23 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__23 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
     if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__23
+            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__23
             // Expression: -in(0)[4]*in(0)[0]
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__23 = -model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0];
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__23 = -model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0];
     }
 
-    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__13 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__13 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
     if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__13
+            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__13
             // Expression: in(0)[1]
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__13 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1];
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__13 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1];
     }
 
-    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__32 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__32 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
     if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__32
+            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__32
             // Expression: -in(0)[1]*in(0)[3]*in(0)[2]+in(0)[0]*in(0)[5]
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__32 = -model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2]+model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5];
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__32 = -model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2]+model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5];
     }
 
-    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__12 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__12 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
     if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__12
+            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__12
             // Expression: in(0)[4]*in(0)[2]
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__12 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2];
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__12 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2];
     }
 
-    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__31 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__31 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
     if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__31
+            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__31
             // Expression: -in(0)[1]*in(0)[3]*in(0)[5]-in(0)[0]*in(0)[2]
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__31 = -model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5]-model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2];
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__31 = -model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5]-model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2];
     }
 
-    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__21 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__21 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
     if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__21
+            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__21
             // Expression: in(0)[1]*in(0)[0]*in(0)[5]-in(0)[3]*in(0)[2]
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__21 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5]-model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2];
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__21 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5]-model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2];
     }
 
-    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
     if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Mux block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2 (3×3)
+            // Mux block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2 (3×3)
             // Matrix output (column-major input order)
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__11;
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__12;
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__13;
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__21;
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__22;
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__23;
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__31;
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__32;
-            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__33;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__11;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__12;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__13;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__21;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__22;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__23;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__31;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__32;
+            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__33;
     }
 
-    /* Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion (from Initial_Conditions) */
-    // Orientation Conversion block: Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion (dcm_to_quat)
+    /* On_Pad_Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion (from On_Pad > Initial_Conditions) */
+    // Orientation Conversion block: On_Pad_Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion (dcm_to_quat)
     {
         // DCM to Quaternion using Shepperd's method
-        double trace = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2];
+        double trace = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2];
         double q0, q1, q2, q3;
 
         if (trace > 0.0) {
             double s = 0.5 / sqrt(trace + 1.0);
             q0 = 0.25 / s;
-            q1 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1]) * s;
-            q2 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2]) * s;
-            q3 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0]) * s;
-        } else if (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] > model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] && model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] > model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2]) {
-            double s = 2.0 * sqrt(1.0 + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2]);
-            q0 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1]) / s;
+            q1 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1]) * s;
+            q2 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2]) * s;
+            q3 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0]) * s;
+        } else if (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] > model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] && model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] > model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2]) {
+            double s = 2.0 * sqrt(1.0 + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2]);
+            q0 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1]) / s;
             q1 = 0.25 * s;
-            q2 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0] + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1]) / s;
-            q3 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2]) / s;
-        } else if (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] > model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2]) {
-            double s = 2.0 * sqrt(1.0 + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2]);
-            q0 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2]) / s;
-            q1 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0] + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1]) / s;
+            q2 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0] + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1]) / s;
+            q3 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2]) / s;
+        } else if (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] > model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2]) {
+            double s = 2.0 * sqrt(1.0 + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2]);
+            q0 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2]) / s;
+            q1 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0] + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1]) / s;
             q2 = 0.25 * s;
-            q3 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1] + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2]) / s;
+            q3 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1] + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2]) / s;
         } else {
-            double s = 2.0 * sqrt(1.0 + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1]);
-            q0 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0]) / s;
-            q1 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2]) / s;
-            q2 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1] + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2]) / s;
+            double s = 2.0 * sqrt(1.0 + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1]);
+            q0 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0]) / s;
+            q1 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2]) / s;
+            q2 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1] + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2]) / s;
             q3 = 0.25 * s;
         }
 
-        model->signals.Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[0][0] = q0;
-        model->signals.Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[1][0] = q1;
-        model->signals.Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[2][0] = q2;
-        model->signals.Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[3][0] = q3;
+        model->signals.On_Pad_Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[0][0] = q0;
+        model->signals.On_Pad_Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[1][0] = q1;
+        model->signals.On_Pad_Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[2][0] = q2;
+        model->signals.On_Pad_Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[3][0] = q3;
     }
 
     /* Time_sec3 */
@@ -1657,7 +1680,7 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
     if (model->enable_states.S_IB_Stage_enabled && model->states.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_q0_q1_q2_q3_ic_needs_loading) {
         for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 1; j++) {
-                model->states.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_q0_q1_q2_q3_states[i][j] = model->signals.Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[i][j];
+                model->states.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_q0_q1_q2_q3_states[i][j] = model->signals.On_Pad_Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[i][j];
             }
         }
         model->states.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_q0_q1_q2_q3_ic_needs_loading = 0;
@@ -2035,13 +2058,6 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
     // Source block: On_Pad_Initial_Conditions_LLA_to_ECF_WGS_84_ECC_2 (constant)
     // (constant value initialized in _init)
 
-    /* On_Pad_Initial_Conditions_Demux (from On_Pad > Initial_Conditions) */
-    // Demux block: On_Pad_Initial_Conditions_Demux
-    // Demux vector input
-    model->signals.On_Pad_Initial_Conditions_Demux_0 = model->signals.CG_LLA_deg_m[0];
-    model->signals.On_Pad_Initial_Conditions_Demux_1 = model->signals.CG_LLA_deg_m[1];
-    model->signals.On_Pad_Initial_Conditions_Demux_2 = model->signals.CG_LLA_deg_m[2];
-
     /* On_Pad_Initial_Conditions_Angle_Conversion (from On_Pad > Initial_Conditions) */
     // Units Conversion: On_Pad_Initial_Conditions_Angle_Conversion (deg -> rad)
     model->signals.On_Pad_Initial_Conditions_Angle_Conversion = model->signals.On_Pad_Initial_Conditions_Demux_0 * (M_PI / 180.0);
@@ -2135,28 +2151,6 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
     // Source block: On_Pad_Initial_Conditions_zero (constant)
     // (constant value initialized in _init)
 
-    /* Earth_s_Rotation_omega_e_rad_per_sec (from Earth_s_Rotation) */
-    // Source block: Earth_s_Rotation_omega_e_rad_per_sec (constant)
-    // (constant value initialized in _init)
-
-    /* Earth_s_Rotation_Time_sec (from Earth_s_Rotation) */
-    // Clock block: Earth_s_Rotation_Time_sec
-    model->signals.Earth_s_Rotation_Time_sec = model->time;
-
-    /* Earth_s_Rotation_Product2 (from Earth_s_Rotation) */
-    model->signals.Earth_s_Rotation_Product2 = model->signals.Earth_s_Rotation_omega_e_rad_per_sec * model->signals.Earth_s_Rotation_Time_sec;
-
-    /* Earth_s_Rotation_Angle_Conversion3 (from Earth_s_Rotation) */
-    // Units Conversion: Earth_s_Rotation_Angle_Conversion3 (deg -> rad)
-    model->signals.Earth_s_Rotation_Angle_Conversion3 = model->signals.Initial_Conditions_T_to_GMST_seconds_to_degrees * (M_PI / 180.0);
-
-    /* Earth_s_Rotation_Sum (from Earth_s_Rotation) */
-    model->signals.Earth_s_Rotation_Sum = model->signals.Earth_s_Rotation_Angle_Conversion3 + model->signals.Earth_s_Rotation_Product2;
-
-    /* On_Pad_Initial_Conditions_Angle_Conversion3 (from On_Pad > Initial_Conditions) */
-    // Units Conversion: On_Pad_Initial_Conditions_Angle_Conversion3 (rad -> deg)
-    model->signals.On_Pad_Initial_Conditions_Angle_Conversion3 = model->signals.Earth_s_Rotation_Sum * (180.0 / M_PI);
-
     /* On_Pad_Initial_Conditions_Unary_Minus (from On_Pad > Initial_Conditions) */
     // Unary minus block: On_Pad_Initial_Conditions_Unary_Minus
     model->signals.On_Pad_Initial_Conditions_Unary_Minus = -model->signals.On_Pad_Initial_Conditions_Angle_Conversion3;
@@ -2235,150 +2229,6 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
     }
     for (int i = 0; i < 3; i++) {
         model->signals.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_xe_ye_ze[i] = model->states.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_xe_ye_ze_states[i];
-    }
-
-    /* On_Pad_Initial_Conditions_Sum (from On_Pad > Initial_Conditions) */
-    model->signals.On_Pad_Initial_Conditions_Sum = model->signals.On_Pad_Initial_Conditions_Angle_Conversion3 + model->signals.On_Pad_Initial_Conditions_Demux_1;
-
-    /* On_Pad_Initial_Conditions_Position_1_Azimuth_deg (from On_Pad > Initial_Conditions) */
-    // Source block: On_Pad_Initial_Conditions_Position_1_Azimuth_deg (constant)
-    // Using parameter: pad_roll_L_deg → PARAM_pad_roll_L_deg
-    model->signals.On_Pad_Initial_Conditions_Position_1_Azimuth_deg = PARAM_pad_roll_L_deg;
-
-    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Mux (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation) */
-    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Mux block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Mux (1×3)
-            // Vector output
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Mux[0] = model->signals.On_Pad_Initial_Conditions_Position_1_Azimuth_deg;
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Mux[1] = model->signals.On_Pad_Initial_Conditions_Demux_0;
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Mux[2] = model->signals.On_Pad_Initial_Conditions_Sum;
-    }
-
-    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation) */
-    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Units Conversion: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2 (deg -> rad)
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[0] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Mux[0] * (M_PI / 180.0);
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[1] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Mux[1] * (M_PI / 180.0);
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[2] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Mux[2] * (M_PI / 180.0);
-    }
-
-    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
-    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Trig block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3 (sincos)
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[0] = sin(model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[0]);
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[0] = cos(model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[0]);
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[1] = sin(model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[1]);
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[1] = cos(model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[1]);
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[2] = sin(model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[2]);
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[2] = cos(model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[2]);
-    }
-
-    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900077 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
-    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Demux block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900077
-            // Demux vector input
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900077_0 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[0];
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900077_1 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[1];
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900077_2 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[2];
-    }
-
-    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900082 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
-    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Demux block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900082
-            // Demux vector input
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900082_0 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[0];
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900082_1 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[1];
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900082_2 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[2];
-    }
-
-    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
-    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Mux block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux (1×6)
-            // Vector output
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900077_0;
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900077_1;
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900077_2;
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900082_0;
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900082_1;
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900082_2;
-    }
-
-    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__33 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
-    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__33
-            // Expression: in(0)[4]*in(0)[3]
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__33 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3];
-    }
-
-    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__22 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
-    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__22
-            // Expression: in(0)[1]*in(0)[0]*in(0)[2]+in(0)[3]*in(0)[5]
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__22 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2]+model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5];
-    }
-
-    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__11 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
-    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__11
-            // Expression: in(0)[4]*in(0)[5]
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__11 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5];
-    }
-
-    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__23 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
-    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__23
-            // Expression: -in(0)[4]*in(0)[0]
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__23 = -model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0];
-    }
-
-    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__13 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
-    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__13
-            // Expression: in(0)[1]
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__13 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1];
-    }
-
-    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__32 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
-    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__32
-            // Expression: -in(0)[1]*in(0)[3]*in(0)[2]+in(0)[0]*in(0)[5]
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__32 = -model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2]+model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5];
-    }
-
-    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__12 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
-    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__12
-            // Expression: in(0)[4]*in(0)[2]
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__12 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2];
-    }
-
-    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__31 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
-    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__31
-            // Expression: -in(0)[1]*in(0)[3]*in(0)[5]-in(0)[0]*in(0)[2]
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__31 = -model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5]-model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2];
-    }
-
-    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__21 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
-    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Evaluate block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__21
-            // Expression: in(0)[1]*in(0)[0]*in(0)[5]-in(0)[3]*in(0)[2]
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__21 = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5]-model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3]*model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2];
-    }
-
-    /* On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2 (from On_Pad > Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
-    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
-            // Mux block: On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2 (3×3)
-            // Matrix output (column-major input order)
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__11;
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__12;
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__13;
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__21;
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__22;
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__23;
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__31;
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__32;
-            model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2] = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__33;
     }
 
     /* On_Pad_Initial_Conditions_Product1 (from On_Pad > Initial_Conditions) */
@@ -2547,6 +2397,9 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
     model->data_stores.Saturn_Instrument_Unit_IU_LVDA_LVDC_T2_Timer_A = model->Saturn_Instrument_Unit_IU_LVDA_LVDC_LVDA_LVDC.data_stores.Saturn_Instrument_Unit_IU_LVDA_LVDC_T2_Timer_A;
     model->data_stores.Saturn_Instrument_Unit_IU_LVDA_LVDC_T3_Timer_A = model->Saturn_Instrument_Unit_IU_LVDA_LVDC_LVDA_LVDC.data_stores.Saturn_Instrument_Unit_IU_LVDA_LVDC_T3_Timer_A;
     model->data_stores.Saturn_Instrument_Unit_IU_LVDA_LVDC_T4_Timer_A = model->Saturn_Instrument_Unit_IU_LVDA_LVDC_LVDA_LVDC.data_stores.Saturn_Instrument_Unit_IU_LVDA_LVDC_T4_Timer_A;
+#ifdef OBLIQ_ASSERTS
+    if (model->Saturn_Instrument_Unit_IU_LVDA_LVDC_LVDA_LVDC.stop_requested) model->stop_requested = 1;
+#endif
 
     /* Post-segregated refresh: S_IVB_Stage_Ullage_Rocket_Motors_Time_Since_Engine_Start_Timer_Initialization_enable_bool (live LVDA_LVDC outs) */
     {
@@ -2745,45 +2598,6 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
     /* On_Pad_omega_E_rad_per_sec (from On_Pad) */
     // Source block: On_Pad_omega_E_rad_per_sec (constant)
     // (constant value initialized in _init)
-
-    /* On_Pad_Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion (from On_Pad > Initial_Conditions) */
-    // Orientation Conversion block: On_Pad_Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion (dcm_to_quat)
-    {
-        // DCM to Quaternion using Shepperd's method
-        double trace = model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2];
-        double q0, q1, q2, q3;
-
-        if (trace > 0.0) {
-            double s = 0.5 / sqrt(trace + 1.0);
-            q0 = 0.25 / s;
-            q1 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1]) * s;
-            q2 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2]) * s;
-            q3 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0]) * s;
-        } else if (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] > model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] && model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] > model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2]) {
-            double s = 2.0 * sqrt(1.0 + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2]);
-            q0 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1]) / s;
-            q1 = 0.25 * s;
-            q2 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0] + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1]) / s;
-            q3 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2]) / s;
-        } else if (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] > model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2]) {
-            double s = 2.0 * sqrt(1.0 + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2]);
-            q0 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2]) / s;
-            q1 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0] + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1]) / s;
-            q2 = 0.25 * s;
-            q3 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1] + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2]) / s;
-        } else {
-            double s = 2.0 * sqrt(1.0 + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1]);
-            q0 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1] - model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0]) / s;
-            q1 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2]) / s;
-            q2 = (model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1] + model->signals.On_Pad_Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2]) / s;
-            q3 = 0.25 * s;
-        }
-
-        model->signals.On_Pad_Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[0][0] = q0;
-        model->signals.On_Pad_Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[1][0] = q1;
-        model->signals.On_Pad_Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[2][0] = q2;
-        model->signals.On_Pad_Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[3][0] = q3;
-    }
 
     /* On_Pad_Quaternions_to_Direction_Cosine_Matrix (from On_Pad) */
     // Orientation Conversion block: On_Pad_Quaternions_to_Direction_Cosine_Matrix (quat_to_dcm)
@@ -8233,6 +8047,13 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
     // Source block: Initial_Conditions_LLA_to_ECF_WGS_84_ECC_2 (constant)
     // (constant value initialized in _init)
 
+    /* Initial_Conditions_Demux (from Initial_Conditions) */
+    // Demux block: Initial_Conditions_Demux
+    // Demux vector input
+    model->signals.Initial_Conditions_Demux_0 = model->signals.CG_LLA_deg_m[0];
+    model->signals.Initial_Conditions_Demux_1 = model->signals.CG_LLA_deg_m[1];
+    model->signals.Initial_Conditions_Demux_2 = model->signals.CG_LLA_deg_m[2];
+
     /* Initial_Conditions_Angle_Conversion (from Initial_Conditions) */
     // Units Conversion: Initial_Conditions_Angle_Conversion (deg -> rad)
     model->signals.Initial_Conditions_Angle_Conversion = model->signals.Initial_Conditions_Demux_0 * (M_PI / 180.0);
@@ -8385,6 +8206,189 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
     model->signals.Initial_Conditions__3x3_Cross_Product[0] = model->signals.Initial_Conditions_omega_E_rad_per_sec[1] * model->signals.Initial_Conditions_Product[2] - model->signals.Initial_Conditions_omega_E_rad_per_sec[2] * model->signals.Initial_Conditions_Product[1];
     model->signals.Initial_Conditions__3x3_Cross_Product[1] = model->signals.Initial_Conditions_omega_E_rad_per_sec[2] * model->signals.Initial_Conditions_Product[0] - model->signals.Initial_Conditions_omega_E_rad_per_sec[0] * model->signals.Initial_Conditions_Product[2];
     model->signals.Initial_Conditions__3x3_Cross_Product[2] = model->signals.Initial_Conditions_omega_E_rad_per_sec[0] * model->signals.Initial_Conditions_Product[1] - model->signals.Initial_Conditions_omega_E_rad_per_sec[1] * model->signals.Initial_Conditions_Product[0];
+
+    /* Initial_Conditions_Sum (from Initial_Conditions) */
+    model->signals.Initial_Conditions_Sum = model->signals.Initial_Conditions_T_to_GMST_seconds_to_degrees + model->signals.Initial_Conditions_Demux_1;
+
+    /* Initial_Conditions_Position_1_Azimuth_deg (from Initial_Conditions) */
+    // Source block: Initial_Conditions_Position_1_Azimuth_deg (constant)
+    // Using parameter: pad_roll_L_deg → PARAM_pad_roll_L_deg
+    model->signals.Initial_Conditions_Position_1_Azimuth_deg = PARAM_pad_roll_L_deg;
+
+    /* Initial_Conditions_L_V_Inertial_Orientation_Mux (from Initial_Conditions > L_V_Inertial_Orientation) */
+    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
+            // Mux block: Initial_Conditions_L_V_Inertial_Orientation_Mux (1×3)
+            // Vector output
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_Mux[0] = model->signals.Initial_Conditions_Position_1_Azimuth_deg;
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_Mux[1] = model->signals.Initial_Conditions_Demux_0;
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_Mux[2] = model->signals.Initial_Conditions_Sum;
+    }
+
+    /* Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2 (from Initial_Conditions > L_V_Inertial_Orientation) */
+    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
+            // Units Conversion: Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2 (deg -> rad)
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[0] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_Mux[0] * (M_PI / 180.0);
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[1] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_Mux[1] * (M_PI / 180.0);
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[2] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_Mux[2] * (M_PI / 180.0);
+    }
+
+    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
+            // Trig block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3 (sincos)
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[0] = sin(model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[0]);
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[0] = cos(model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[0]);
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[1] = sin(model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[1]);
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[1] = cos(model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[1]);
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[2] = sin(model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[2]);
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[2] = cos(model->signals.Initial_Conditions_L_V_Inertial_Orientation_Angle_Conversion2[2]);
+    }
+
+    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900047 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
+            // Demux block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900047
+            // Demux vector input
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900047_0 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[0];
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900047_1 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[1];
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900047_2 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_sin[2];
+    }
+
+    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900052 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
+            // Demux block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900052
+            // Demux vector input
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900052_0 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[0];
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900052_1 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[1];
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900052_2 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_SinCos3_cos[2];
+    }
+
+    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
+            // Mux block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux (1×6)
+            // Vector output
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900047_0;
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900047_1;
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_0_demux_900047_2;
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900052_0;
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900052_1;
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux_expand_1_demux_900052_2;
+    }
+
+    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__33 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
+            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__33
+            // Expression: in(0)[4]*in(0)[3]
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__33 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3];
+    }
+
+    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__22 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
+            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__22
+            // Expression: in(0)[1]*in(0)[0]*in(0)[2]+in(0)[3]*in(0)[5]
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__22 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2]+model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5];
+    }
+
+    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__11 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
+            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__11
+            // Expression: in(0)[4]*in(0)[5]
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__11 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5];
+    }
+
+    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__23 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
+            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__23
+            // Expression: -in(0)[4]*in(0)[0]
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__23 = -model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0];
+    }
+
+    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__13 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
+            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__13
+            // Expression: in(0)[1]
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__13 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1];
+    }
+
+    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__32 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
+            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__32
+            // Expression: -in(0)[1]*in(0)[3]*in(0)[2]+in(0)[0]*in(0)[5]
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__32 = -model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2]+model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5];
+    }
+
+    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__12 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
+            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__12
+            // Expression: in(0)[4]*in(0)[2]
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__12 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[4]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2];
+    }
+
+    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__31 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
+            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__31
+            // Expression: -in(0)[1]*in(0)[3]*in(0)[5]-in(0)[0]*in(0)[2]
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__31 = -model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5]-model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2];
+    }
+
+    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__21 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
+            // Evaluate block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__21
+            // Expression: in(0)[1]*in(0)[0]*in(0)[5]-in(0)[3]*in(0)[2]
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__21 = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[1]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[0]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[5]-model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[3]*model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux[2];
+    }
+
+    /* Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2 (from Initial_Conditions > L_V_Inertial_Orientation > E_Frame_to_s_Frame_MES_matrix) */
+    if ((model->sample_tick % (unsigned long long)llround((0.8) / model->dt) == 0ULL)) {
+            // Mux block: Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2 (3×3)
+            // Matrix output (column-major input order)
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__11;
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__12;
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__13;
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__21;
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__22;
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__23;
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__31;
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__32;
+            model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2] = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix__33;
+    }
+
+    /* Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion (from Initial_Conditions) */
+    // Orientation Conversion block: Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion (dcm_to_quat)
+    {
+        // DCM to Quaternion using Shepperd's method
+        double trace = model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2];
+        double q0, q1, q2, q3;
+
+        if (trace > 0.0) {
+            double s = 0.5 / sqrt(trace + 1.0);
+            q0 = 0.25 / s;
+            q1 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1]) * s;
+            q2 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2]) * s;
+            q3 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0]) * s;
+        } else if (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] > model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] && model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] > model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2]) {
+            double s = 2.0 * sqrt(1.0 + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2]);
+            q0 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1]) / s;
+            q1 = 0.25 * s;
+            q2 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0] + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1]) / s;
+            q3 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2]) / s;
+        } else if (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] > model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2]) {
+            double s = 2.0 * sqrt(1.0 + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2]);
+            q0 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2]) / s;
+            q1 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0] + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1]) / s;
+            q2 = 0.25 * s;
+            q3 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1] + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2]) / s;
+        } else {
+            double s = 2.0 * sqrt(1.0 + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][2] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][0] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][1]);
+            q0 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][1] - model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][0]) / s;
+            q1 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][0] + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[0][2]) / s;
+            q2 = (model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[2][1] + model->signals.Initial_Conditions_L_V_Inertial_Orientation_E_Frame_to_s_Frame_MES_matrix_Mux2[1][2]) / s;
+            q3 = 0.25 * s;
+        }
+
+        model->signals.Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[0][0] = q0;
+        model->signals.Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[1][0] = q1;
+        model->signals.Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[2][0] = q2;
+        model->signals.Initial_Conditions_Direction_Cosine_Matrix_to_Quaternion[3][0] = q3;
+    }
 
     /* Initial_Conditions_Initial_Position_and_Velocity_Eqns_3_4_3_4_Angle_Conversion1 (from Initial_Conditions > Initial_Position_and_Velocity_Eqns_3_4_3_4) */
     // Units Conversion: Initial_Conditions_Initial_Position_and_Velocity_Eqns_3_4_3_4_Angle_Conversion1 (deg -> rad)
@@ -10286,23 +10290,31 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
                 double q2 = model->signals.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_q0_q1_q2_q3[2][0];
                 double q3 = model->signals.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_q0_q1_q2_q3[3][0];
 
-                // Phi (roll)
-                double sinr_cosp = 2.0 * (q0 * q1 + q2 * q3);
-                double cosr_cosp = 1.0 - 2.0 * (q1 * q1 + q2 * q2);
-                model->signals.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[0] = atan2(sinr_cosp, cosr_cosp);
-
                 // Theta (pitch)
                 double sinp = 2.0 * (q0 * q2 - q3 * q1);
                 if (fabs(sinp) >= 1.0) {
-                    model->signals.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[1] = copysign(M_PI / 2.0, sinp);  // Gimbal lock
+                    model->signals.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[1] = copysign(M_PI / 2.0, sinp);
                 } else {
                     model->signals.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[1] = asin(sinp);
                 }
 
-                // Psi (yaw)
-                double siny_cosp = 2.0 * (q0 * q3 + q1 * q2);
-                double cosy_cosp = 1.0 - 2.0 * (q2 * q2 + q3 * q3);
-                model->signals.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[2] = atan2(siny_cosp, cosy_cosp);
+                if (fabs(sinp) >= 1.0 - 1.0e-12) {
+                    // Gimbal lock: set psi = 0 and solve phi from DCM[1][1] and DCM[2][1]
+                    double dcm_11 = q0 * q0 - q1 * q1 + q2 * q2 - q3 * q3;
+                    double dcm_21 = 2.0 * (q2 * q3 - q0 * q1);
+                    model->signals.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[0] = atan2(-dcm_21, dcm_11);
+                    model->signals.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[2] = 0.0;
+                } else {
+                    // Phi (roll)
+                    double sinr_cosp = 2.0 * (q0 * q1 + q2 * q3);
+                    double cosr_cosp = 1.0 - 2.0 * (q1 * q1 + q2 * q2);
+                    model->signals.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[0] = atan2(sinr_cosp, cosr_cosp);
+
+                    // Psi (yaw)
+                    double siny_cosp = 2.0 * (q0 * q3 + q1 * q2);
+                    double cosy_cosp = 1.0 - 2.0 * (q2 * q2 + q3 * q3);
+                    model->signals.S_IB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[2] = atan2(siny_cosp, cosy_cosp);
+                }
             }
     }
 
@@ -11382,23 +11394,31 @@ void saturn_ib_stack_evaluate_algebraic(saturn_ib_stack_t* model) {
                 double q2 = model->signals.S_IVB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_q0_q1_q2_q3[2][0];
                 double q3 = model->signals.S_IVB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_q0_q1_q2_q3[3][0];
 
-                // Phi (roll)
-                double sinr_cosp = 2.0 * (q0 * q1 + q2 * q3);
-                double cosr_cosp = 1.0 - 2.0 * (q1 * q1 + q2 * q2);
-                model->signals.S_IVB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[0] = atan2(sinr_cosp, cosr_cosp);
-
                 // Theta (pitch)
                 double sinp = 2.0 * (q0 * q2 - q3 * q1);
                 if (fabs(sinp) >= 1.0) {
-                    model->signals.S_IVB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[1] = copysign(M_PI / 2.0, sinp);  // Gimbal lock
+                    model->signals.S_IVB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[1] = copysign(M_PI / 2.0, sinp);
                 } else {
                     model->signals.S_IVB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[1] = asin(sinp);
                 }
 
-                // Psi (yaw)
-                double siny_cosp = 2.0 * (q0 * q3 + q1 * q2);
-                double cosy_cosp = 1.0 - 2.0 * (q2 * q2 + q3 * q3);
-                model->signals.S_IVB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[2] = atan2(siny_cosp, cosy_cosp);
+                if (fabs(sinp) >= 1.0 - 1.0e-12) {
+                    // Gimbal lock: set psi = 0 and solve phi from DCM[1][1] and DCM[2][1]
+                    double dcm_11 = q0 * q0 - q1 * q1 + q2 * q2 - q3 * q3;
+                    double dcm_21 = 2.0 * (q2 * q3 - q0 * q1);
+                    model->signals.S_IVB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[0] = atan2(-dcm_21, dcm_11);
+                    model->signals.S_IVB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[2] = 0.0;
+                } else {
+                    // Phi (roll)
+                    double sinr_cosp = 2.0 * (q0 * q1 + q2 * q3);
+                    double cosr_cosp = 1.0 - 2.0 * (q1 * q1 + q2 * q2);
+                    model->signals.S_IVB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[0] = atan2(sinr_cosp, cosr_cosp);
+
+                    // Psi (yaw)
+                    double siny_cosp = 2.0 * (q0 * q3 + q1 * q2);
+                    double cosy_cosp = 1.0 - 2.0 * (q2 * q2 + q3 * q3);
+                    model->signals.S_IVB_Stage_Custom_Variable_Mass_6DoF_Quaternion_Calculate_DCM_Euler_Angles_Quaternions_to_Euler_Angles[2] = atan2(siny_cosp, cosy_cosp);
+                }
             }
     }
 
