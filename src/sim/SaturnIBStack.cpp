@@ -405,7 +405,10 @@ SaturnIBStack::TimeStep( double dDeltaT_sec )
                 {
                     Vector3d vQuantizedCurrentAngles_deg;
                     const double dMaxFastCoarseError_deg = 1.2;
-                    const double dMaxSlowCoarseError_deg = 0.07;
+                    // Tighten slow-rate deadband to ~1 CDU read-counter LSB
+                    // (0.01099 deg; safely above half-LSB 0.00549 deg and one
+                    // 1 kHz step 0.00445 deg so it settles without chatter).
+                    const double dMaxSlowCoarseError_deg = 0.01;
                     const double dCoarseAlignFastRate_deg_per_sec = 35.0;
                     const double dCoarseAlignSlowRate_deg_per_sec = 4.45;
 
@@ -425,7 +428,7 @@ SaturnIBStack::TimeStep( double dDeltaT_sec )
                             rate = -dCoarseAlignFastRate_deg_per_sec;
                             *fastOut = true;
                         }
-                        if (err <= -dMaxSlowCoarseError_deg) {
+                        else if (err <= -dMaxSlowCoarseError_deg) {
                             rate = -dCoarseAlignSlowRate_deg_per_sec;
                         }
                         else if (err >= dMaxFastCoarseError_deg) {
@@ -681,12 +684,37 @@ SaturnIBStack::UpdateDebugText()
     );
 }
 
+static double WrapDeg180( double deg )
+{
+    while ( deg >=  180.0 ) deg -= 360.0;
+    while ( deg <  -180.0 ) deg += 360.0;
+    return deg;
+}
+
+void
+SaturnIBStack::SetCoarseAlignEnable( bool bState )
+{
+    // IMUCOARS commands delta pulses (THETAD - CDU) relative to the current
+    // gimbal angles, so seed the coarse-align target from the live resolvers
+    // on the 0 -> 1 edge (otherwise any gimbal drift prior to coarse align,
+    // or an in-flight coarse align without zeroing, is subtracted twice).
+    if ( bState && !m_bCoarseAlignEnable )
+    {
+        m_vCoarseAlignCommand_deg = Vector3d(
+            WrapDeg180( m_dIMU_OGAResolver_deg ),
+            WrapDeg180( m_dIMU_IGAResolver_deg ),
+            WrapDeg180( m_dIMU_MGAResolver_deg ) );
+    }
+    m_bCoarseAlignEnable = bState;
+}
+
 void
 SaturnIBStack::UpdateIMUXGimbal( short nSign, unsigned short nPulseCount )
 {
     ISS_IMU_Mode eIMUMode = UpdateIMUMode();
     if ( eIMUMode == ISS_IMU_COARSE_ALIGN )
-        m_vCoarseAlignCommand_deg.x += nSign * nPulseCount * READ_COUNTER_PULSES_TO_DEG(4);
+        m_vCoarseAlignCommand_deg.x = WrapDeg180(
+            m_vCoarseAlignCommand_deg.x + nSign * nPulseCount * READ_COUNTER_PULSES_TO_DEG(4) );
     else
         m_nCDUXErrorCounter_pulses += nSign * nPulseCount;
 }
@@ -696,7 +724,8 @@ SaturnIBStack::UpdateIMUYGimbal( short nSign, unsigned short nPulseCount )
 {
     ISS_IMU_Mode eIMUMode = UpdateIMUMode();
     if ( eIMUMode == ISS_IMU_COARSE_ALIGN )
-        m_vCoarseAlignCommand_deg.y += nSign * nPulseCount * READ_COUNTER_PULSES_TO_DEG(4);
+        m_vCoarseAlignCommand_deg.y = WrapDeg180(
+            m_vCoarseAlignCommand_deg.y + nSign * nPulseCount * READ_COUNTER_PULSES_TO_DEG(4) );
     else
         m_nCDUYErrorCounter_pulses += nSign * nPulseCount;
 }
@@ -706,7 +735,8 @@ SaturnIBStack::UpdateIMUZGimbal( short nSign, unsigned short nPulseCount )
 {
     ISS_IMU_Mode eIMUMode = UpdateIMUMode();
     if ( eIMUMode == ISS_IMU_COARSE_ALIGN )
-        m_vCoarseAlignCommand_deg.z += nSign * nPulseCount * READ_COUNTER_PULSES_TO_DEG(4);
+        m_vCoarseAlignCommand_deg.z = WrapDeg180(
+            m_vCoarseAlignCommand_deg.z + nSign * nPulseCount * READ_COUNTER_PULSES_TO_DEG(4) );
     else
         m_nCDUZErrorCounter_pulses += nSign * nPulseCount;
 }
@@ -758,6 +788,14 @@ void
 SaturnIBStack::ResetCDUInternalState()
 {
     ExternalOutputs_saturn_ib_stack * pModelOut = &m_outputs;
+
+    // Zero the live resolvers too: ResetCDUInternalState runs inside StepAGC
+    // mid-TimeStep, and the end-of-tick SM rebuild (m_qECItoSM = EulerToMIS(...)
+    // * mECItoCM) would otherwise immediately overwrite the freshly-zeroed
+    // m_qECItoSM with stale pre-zero resolver angles.
+    m_dIMU_OGAResolver_deg = 0.0;
+    m_dIMU_IGAResolver_deg = 0.0;
+    m_dIMU_MGAResolver_deg = 0.0;
 
     m_dLastSentIMU_OGAResolver_deg = 0.0;
     m_dLastSentIMU_IGAResolver_deg = 0.0;

@@ -140,7 +140,7 @@ public:
                        sim::Vector3d * pvErrorNeedles_deg );
 
     bool GetCoarseAlignEnable() const { return m_bCoarseAlignEnable; }
-    void SetCoarseAlignEnable( bool bState ) { m_bCoarseAlignEnable = bState; }
+    void SetCoarseAlignEnable( bool bState );
 
     bool GetErrorCounterEnable() const { return m_bErrorCounterEnable; }
     void SetErrorCounterEnable( bool bState ) { m_bErrorCounterEnable = bState; }
