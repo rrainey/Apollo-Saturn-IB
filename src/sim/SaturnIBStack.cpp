@@ -629,9 +629,13 @@ SaturnIBStack::GetFDAIState( sim::Vector3d * pvAngles_deg,
 
     if ( GetErrorCounterEnable() )
     {
-        pvErrorNeedles_deg->x = ERROR_COUNTER_STEPS_TO_DEG( m_nCDUXErrorCounter_pulses ) / 22.5;
-        pvErrorNeedles_deg->y = ERROR_COUNTER_STEPS_TO_DEG( m_nCDUYErrorCounter_pulses ) / 22.5;
-        pvErrorNeedles_deg->z = ERROR_COUNTER_STEPS_TO_DEG( m_nCDUZErrorCounter_pulses ) / 22.5;
+        // Colossus NEEDLER full-scale deflection is DACLIMIT = +-384 pulses =
+        // +-16.875 deg (16 7/8 deg) at 180-deg AK scaling (+-67.5 deg in P11's
+        // 4x-coarser 2-rev scaling).  Normalize to +-1.0 at +-16.875 deg so
+        // full-scale DAC output reaches the outermost (3rd) FDAI error dot.
+        pvErrorNeedles_deg->x = ERROR_COUNTER_STEPS_TO_DEG( m_nCDUXErrorCounter_pulses ) / 16.875;
+        pvErrorNeedles_deg->y = ERROR_COUNTER_STEPS_TO_DEG( m_nCDUYErrorCounter_pulses ) / 16.875;
+        pvErrorNeedles_deg->z = ERROR_COUNTER_STEPS_TO_DEG( m_nCDUZErrorCounter_pulses ) / 16.875;
     }
     else
     {

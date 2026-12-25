@@ -143,7 +143,17 @@ public:
     void SetCoarseAlignEnable( bool bState );
 
     bool GetErrorCounterEnable() const { return m_bErrorCounterEnable; }
-    void SetErrorCounterEnable( bool bState ) { m_bErrorCounterEnable = bState; }
+    void SetErrorCounterEnable( bool bState ) {
+        // Real Apollo ISS hardware zeroes the CDU error-counter DACs when
+        // CHAN12 BIT6 (Error Counter Enable) is cleared (used by NEEDLER's
+        // init pass before sending delta error pulses).
+        if ( !bState ) {
+            m_nCDUXErrorCounter_pulses = 0;
+            m_nCDUYErrorCounter_pulses = 0;
+            m_nCDUZErrorCounter_pulses = 0;
+        }
+        m_bErrorCounterEnable = bState;
+    }
 
     /** Zero the stack-side CDU accumulators and reseed SM orientation from
      *  the current vehicle attitude.  The AGC-side erasable zeroing lives
